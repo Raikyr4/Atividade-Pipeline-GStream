@@ -1,0 +1,30 @@
+## transmissor
+gst-launch-1.0 videotestsrc is-live=true pattern=ball ! video/x-raw,width=640,height=360,framerate=25/1 ! videoconvert ! x264enc tune=zerolatency bitrate=500 speed-preset=ultrafast ! h264parse ! mpegtsmux ! udpsink host=127.0.0.1 port=5000
+   0.15s Setting pipeline to PLAYING ...
+
+## receptor
+gst-launch-1.0 udpsrc port=5000 caps=video/mpegts,systemstream=(boolean)true,packetsize=(int)188 ! tsdemux latency=700 ! queue ! h264parse ! avdec_h264 ! videoconvert ! fpsdisplaysink text-overlay=true fps-update-interval=250
+   1.05s Setting pipeline to PLAYING ...
+   8.08s rendered: 2, dropped: 0, current: 2,45, average: 2,45
+   8.36s rendered: 9, dropped: 0, current: 25,16, average: 8,23
+   8.64s rendered: 16, dropped: 0, current: 24,76, average: 11,63
+   8.92s rendered: 23, dropped: 0, current: 25,17, average: 13,90
+   9.20s rendered: 30, dropped: 0, current: 25,00, average: 15,51
+   9.48s rendered: 37, dropped: 0, current: 25,02, average: 16,71
+   9.76s rendered: 44, dropped: 0, current: 24,95, average: 17,64
+  10.04s rendered: 51, dropped: 0, current: 25,13, average: 18,39
+  10.32s rendered: 58, dropped: 0, current: 24,97, average: 18,99
+  10.60s rendered: 65, dropped: 0, current: 25,02, average: 19,50
+  10.88s rendered: 72, dropped: 0, current: 24,97, average: 19,92
+  11.16s rendered: 79, dropped: 0, current: 24,97, average: 20,29
+  11.44s rendered: 86, dropped: 0, current: 25,04, average: 20,60
+  11.72s rendered: 93, dropped: 0, current: 25,03, average: 20,88
+  12.00s rendered: 100, dropped: 0, current: 24,96, average: 21,12
+  12.28s rendered: 107, dropped: 0, current: 25,04, average: 21,34
+  12.56s rendered: 114, dropped: 0, current: 25,03, average: 21,54
+  12.84s rendered: 121, dropped: 0, current: 24,87, average: 21,71
+  13.12s rendered: 128, dropped: 0, current: 25,07, average: 21,87
+  13.40s rendered: 135, dropped: 0, current: 24,98, average: 22,01
+  13.68s rendered: 142, dropped: 0, current: 24,98, average: 22,14
+  13.96s rendered: 149, dropped: 0, current: 25,03, average: 22,26
+

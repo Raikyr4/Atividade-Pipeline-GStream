@@ -1,0 +1,53 @@
+## transmissor
+gst-launch-1.0 videotestsrc is-live=true pattern=ball ! video/x-raw,width=640,height=360,framerate=25/1 ! videoconvert ! x264enc tune=zerolatency bitrate=500 speed-preset=ultrafast key-int-max=25 ! h264parse config-interval=-1 ! mpegtsmux alignment=7 ! udpsink host=127.0.0.1 port=5000 sync=false
+   0.15s Setting pipeline to PLAYING ...
+
+## receptor
+gst-launch-1.0 udpsrc port=5000 caps=video/mpegts,systemstream=(boolean)true,packetsize=(int)188 ! tsdemux latency=200 ! queue ! h264parse ! avdec_h264 ! videoconvert ! fpsdisplaysink text-overlay=true fps-update-interval=250
+   1.01s Setting pipeline to PLAYING ...
+   1.58s rendered: 2, dropped: 0, current: 6,83, average: 6,83
+   1.85s rendered: 9, dropped: 0, current: 25,34, average: 15,82
+   2.12s rendered: 16, dropped: 0, current: 26,19, average: 19,13
+   2.39s rendered: 23, dropped: 0, current: 25,99, average: 20,80
+   2.66s rendered: 30, dropped: 0, current: 26,08, average: 21,83
+   2.94s rendered: 37, dropped: 0, current: 25,19, average: 22,40
+   3.22s rendered: 44, dropped: 0, current: 25,06, average: 22,78
+   3.50s rendered: 51, dropped: 0, current: 24,85, average: 23,05
+   3.78s rendered: 58, dropped: 0, current: 25,04, average: 23,27
+   4.06s rendered: 65, dropped: 0, current: 25,08, average: 23,45
+   4.34s rendered: 72, dropped: 0, current: 24,90, average: 23,59
+   4.62s rendered: 79, dropped: 0, current: 24,95, average: 23,70
+   4.90s rendered: 86, dropped: 0, current: 25,06, average: 23,81
+   5.18s rendered: 93, dropped: 0, current: 24,93, average: 23,89
+   5.46s rendered: 100, dropped: 0, current: 24,98, average: 23,96
+   5.74s rendered: 107, dropped: 0, current: 25,05, average: 24,03
+   6.02s rendered: 114, dropped: 0, current: 25,07, average: 24,09
+   6.30s rendered: 121, dropped: 0, current: 24,92, average: 24,14
+   6.58s rendered: 128, dropped: 0, current: 24,94, average: 24,18
+   6.86s rendered: 135, dropped: 0, current: 25,19, average: 24,23
+   7.14s rendered: 142, dropped: 0, current: 24,84, average: 24,26
+   7.42s rendered: 149, dropped: 0, current: 25,11, average: 24,30
+   7.70s rendered: 156, dropped: 0, current: 25,00, average: 24,33
+   7.98s rendered: 163, dropped: 0, current: 24,98, average: 24,36
+   8.26s rendered: 170, dropped: 0, current: 24,91, average: 24,38
+   8.54s rendered: 177, dropped: 0, current: 24,98, average: 24,40
+   8.82s rendered: 184, dropped: 0, current: 25,04, average: 24,43
+   9.10s rendered: 191, dropped: 0, current: 25,01, average: 24,45
+   9.38s rendered: 198, dropped: 0, current: 24,98, average: 24,46
+   9.66s rendered: 205, dropped: 0, current: 25,11, average: 24,49
+   9.94s rendered: 212, dropped: 0, current: 25,04, average: 24,50
+  10.22s rendered: 219, dropped: 0, current: 24,95, average: 24,52
+  10.50s rendered: 226, dropped: 0, current: 24,88, average: 24,53
+  10.78s rendered: 233, dropped: 0, current: 25,00, average: 24,54
+  11.06s rendered: 240, dropped: 0, current: 25,14, average: 24,56
+  11.34s rendered: 247, dropped: 0, current: 24,88, average: 24,57
+  11.62s rendered: 254, dropped: 0, current: 24,96, average: 24,58
+  11.90s rendered: 261, dropped: 0, current: 24,98, average: 24,59
+  12.18s rendered: 268, dropped: 0, current: 25,11, average: 24,60
+  12.46s rendered: 275, dropped: 0, current: 24,92, average: 24,61
+  12.74s rendered: 282, dropped: 0, current: 25,13, average: 24,62
+  13.02s rendered: 289, dropped: 0, current: 24,90, average: 24,63
+  13.30s rendered: 296, dropped: 0, current: 25,07, average: 24,64
+  13.58s rendered: 303, dropped: 0, current: 24,95, average: 24,65
+  13.86s rendered: 310, dropped: 0, current: 25,01, average: 24,66
+

@@ -1,0 +1,28 @@
+## transmissor
+gst-launch-1.0 videotestsrc is-live=true pattern=ball ! video/x-raw,width=640,height=360,framerate=25/1 ! videoconvert ! x264enc bitrate=500 speed-preset=ultrafast ! h264parse ! mpegtsmux ! udpsink host=127.0.0.1 port=5000
+   0.16s Setting pipeline to PLAYING ...
+
+## receptor
+gst-launch-1.0 udpsrc port=5000 caps=video/mpegts,systemstream=(boolean)true,packetsize=(int)188 ! tsdemux latency=700 ! queue ! h264parse ! avdec_h264 ! videoconvert ! fpsdisplaysink text-overlay=true fps-update-interval=250
+   1.01s Setting pipeline to PLAYING ...
+   8.54s rendered: 2, dropped: 0, current: 2,44, average: 2,44
+   8.82s rendered: 9, dropped: 0, current: 25,32, average: 8,21
+   9.10s rendered: 16, dropped: 0, current: 25,00, average: 11,62
+   9.38s rendered: 23, dropped: 0, current: 25,00, average: 13,89
+   9.66s rendered: 30, dropped: 0, current: 25,06, average: 15,50
+   9.94s rendered: 37, dropped: 0, current: 25,01, average: 16,70
+  10.22s rendered: 44, dropped: 0, current: 25,07, average: 17,64
+  10.50s rendered: 51, dropped: 0, current: 24,95, average: 18,38
+  10.78s rendered: 58, dropped: 0, current: 25,00, average: 18,98
+  11.06s rendered: 65, dropped: 0, current: 24,95, average: 19,48
+  11.34s rendered: 72, dropped: 0, current: 25,05, average: 19,91
+  11.62s rendered: 79, dropped: 0, current: 24,95, average: 20,28
+  11.90s rendered: 86, dropped: 0, current: 24,93, average: 20,59
+  12.18s rendered: 93, dropped: 0, current: 25,10, average: 20,87
+  12.46s rendered: 100, dropped: 0, current: 25,00, average: 21,12
+  12.74s rendered: 107, dropped: 0, current: 25,01, average: 21,33
+  13.02s rendered: 114, dropped: 0, current: 25,02, average: 21,53
+  13.30s rendered: 121, dropped: 0, current: 24,99, average: 21,70
+  13.58s rendered: 128, dropped: 0, current: 24,97, average: 21,86
+  13.86s rendered: 135, dropped: 0, current: 25,06, average: 22,00
+

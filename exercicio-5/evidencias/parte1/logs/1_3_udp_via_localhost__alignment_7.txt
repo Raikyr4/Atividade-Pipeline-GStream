@@ -1,0 +1,30 @@
+## transmissor
+gst-launch-1.0 videotestsrc is-live=true pattern=ball ! video/x-raw,width=640,height=360,framerate=25/1 ! videoconvert ! x264enc tune=zerolatency bitrate=500 speed-preset=ultrafast ! h264parse ! mpegtsmux alignment=7 ! udpsink host=127.0.0.1 port=5000
+   0.17s Setting pipeline to PLAYING ...
+
+## receptor
+gst-launch-1.0 udpsrc port=5000 caps=video/mpegts,systemstream=(boolean)true,packetsize=(int)188 ! tsdemux latency=700 ! queue ! h264parse ! avdec_h264 ! videoconvert ! fpsdisplaysink text-overlay=true fps-update-interval=250
+   0.99s Setting pipeline to PLAYING ...
+   8.06s rendered: 2, dropped: 0, current: 2,53, average: 2,53
+   8.35s rendered: 9, dropped: 0, current: 24,91, average: 8,39
+   8.62s rendered: 16, dropped: 0, current: 25,26, average: 11,86
+   8.90s rendered: 23, dropped: 0, current: 25,02, average: 14,12
+   9.18s rendered: 30, dropped: 0, current: 25,03, average: 15,72
+   9.46s rendered: 37, dropped: 0, current: 25,00, average: 16,90
+   9.74s rendered: 44, dropped: 0, current: 24,88, average: 17,81
+  10.02s rendered: 51, dropped: 0, current: 25,14, average: 18,56
+  10.30s rendered: 58, dropped: 0, current: 24,95, average: 19,15
+  10.58s rendered: 65, dropped: 0, current: 25,05, average: 19,65
+  10.86s rendered: 72, dropped: 0, current: 25,01, average: 20,06
+  11.14s rendered: 79, dropped: 0, current: 24,89, average: 20,42
+  11.42s rendered: 86, dropped: 0, current: 25,06, average: 20,73
+  11.70s rendered: 93, dropped: 0, current: 24,97, average: 21,00
+  11.98s rendered: 100, dropped: 0, current: 25,05, average: 21,24
+  12.26s rendered: 107, dropped: 0, current: 24,92, average: 21,44
+  12.54s rendered: 114, dropped: 0, current: 25,10, average: 21,64
+  12.82s rendered: 121, dropped: 0, current: 24,97, average: 21,81
+  13.10s rendered: 128, dropped: 0, current: 24,92, average: 21,96
+  13.38s rendered: 135, dropped: 0, current: 25,05, average: 22,10
+  13.66s rendered: 142, dropped: 0, current: 25,11, average: 22,23
+  13.94s rendered: 149, dropped: 0, current: 24,89, average: 22,34
+

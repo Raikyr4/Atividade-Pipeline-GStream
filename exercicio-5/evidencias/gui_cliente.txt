@@ -1,0 +1,16 @@
+[estado] Parado
+Iniciando recepcao...
+[cliente] Equivalente gst-launch:
+  udpsrc port=5000 timeout=3000000000 caps="video/mpegts,systemstream=(boolean)true,packetsize=(int)188" ! tsdemux latency=200 ! queue ! h264parse ! avdec_h264 ! videoconvert ! fpsdisplaysink
+[estado] Iniciando a pipeline...
+[cliente] Estado: NULL -> READY
+[cliente] Estado: READY -> PAUSED
+[estado] Aguardando pacotes na porta UDP 5000
+[cliente] Nenhum pacote UDP nos ultimos 3 s.
+[estado] Aguardando pacotes na porta UDP 5000 (nada chegou ainda: confira IP, porta e firewall)
+[cliente] Estado: PAUSED -> PLAYING
+[estado] Reproduzindo video: 12 fps
+[estado] Reproduzindo video: 25 fps
+[estado] Reproduzindo video: 8 fps
+[estado] Nenhum pacote no ultimo segundo
+[cliente] Pipeline encerrada (estado NULL).

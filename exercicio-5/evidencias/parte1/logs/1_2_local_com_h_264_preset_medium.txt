@@ -1,0 +1,27 @@
+## local
+gst-launch-1.0 videotestsrc is-live=true pattern=ball ! video/x-raw,width=640,height=360,framerate=25/1 ! videoconvert ! x264enc tune=zerolatency speed-preset=medium bitrate=500 ! h264parse ! avdec_h264 ! videoconvert ! fpsdisplaysink text-overlay=true fps-update-interval=250
+   1.44s Setting pipeline to PLAYING ...
+   1.82s rendered: 2, dropped: 0, current: 5,86, average: 5,86
+   2.08s rendered: 2, dropped: 1, fps: 0,00, drop rate: 3,79
+   2.36s rendered: 9, dropped: 1, current: 25,16, average: 10,19
+   2.64s rendered: 16, dropped: 1, current: 25,21, average: 13,78
+   2.92s rendered: 23, dropped: 1, current: 24,96, average: 15,96
+   3.20s rendered: 30, dropped: 1, current: 25,07, average: 17,44
+   3.48s rendered: 37, dropped: 1, current: 24,94, average: 18,49
+   3.76s rendered: 44, dropped: 1, current: 24,99, average: 19,29
+   4.04s rendered: 51, dropped: 1, current: 24,95, average: 19,91
+   4.32s rendered: 58, dropped: 1, current: 25,05, average: 20,41
+   4.60s rendered: 65, dropped: 1, current: 25,02, average: 20,83
+   4.88s rendered: 72, dropped: 1, current: 24,89, average: 21,16
+   5.16s rendered: 79, dropped: 1, current: 24,96, average: 21,45
+   5.44s rendered: 86, dropped: 1, current: 25,02, average: 21,70
+   5.72s rendered: 93, dropped: 1, current: 25,01, average: 21,92
+   6.00s rendered: 100, dropped: 1, current: 24,94, average: 22,11
+   6.28s rendered: 107, dropped: 1, current: 25,01, average: 22,28
+   6.56s rendered: 114, dropped: 1, current: 25,01, average: 22,43
+   6.84s rendered: 121, dropped: 1, current: 25,10, average: 22,57
+   7.12s rendered: 128, dropped: 1, current: 24,96, average: 22,69
+   7.40s rendered: 135, dropped: 1, current: 24,92, average: 22,79
+   7.68s rendered: 142, dropped: 1, current: 25,02, average: 22,89
+   7.96s rendered: 149, dropped: 1, current: 24,95, average: 22,98
+
