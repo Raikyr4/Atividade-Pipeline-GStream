@@ -1,0 +1,368 @@
+<!-- Guia em capitulos, parte 2 (capitulos 10 em diante). -->
+
+<article class="cap" data-titulo="Do ar para o bit: áudio digital (PCM)" data-temas="audio">
+  <p class="historia">O microfone do notebook da Ana transforma o ar balançando numa <b>tensão elétrica</b> que sobe e desce igualzinho à onda. Mas o computador só entende números. O conversor analógico-digital faz três coisas, nesta ordem.</p>
+
+  <h3>1. Amostragem: medir de tempos em tempos</h3>
+  <p>O conversor <b>mede</b> a tensão várias vezes por segundo. Quantas? É a <b>taxa de amostragem</b> (fs). Telefone: 8000 vezes por segundo (8 kHz). CD: 44.100 (44,1 kHz). Vídeo: 48 kHz.</p>
+
+  <h3>2. Quantização: arredondar</h3>
+  <p>Cada medida é <b>arredondada</b> para o degrau mais próximo de uma escada com <b>2^b degraus</b> (b = bits por amostra). 8 bits = 256 degraus; 16 bits = 65.536. O arredondamento cria um pequeno erro, o <b>erro (ruído) de quantização</b>, que soa como chiado. Cada bit a mais melhora cerca de 6 dB:</p>
+  <pre>SNR = 6,02 x b + 1,76 dB      16 bits -> 98 dB     8 bits -> 50 dB</pre>
+
+  <h3>3. Codificação: escrever em binário</h3>
+  <p>Cada degrau vira um número binário de b bits. A sequência desses números é o <b>PCM</b> (Pulse Code Modulation), o áudio digital "cru", sem compressão.</p>
+
+  <h3>Nyquist e aliasing: a regra mais cobrada</h3>
+  <p><b>Teorema de Nyquist</b>: para representar corretamente um som com frequência máxima fmax, é preciso amostrar a <b>mais que o dobro</b>: <b>fs &gt; 2 x fmax</b>. Ouvimos até ~20 kHz, por isso o CD usa 44,1 kHz.</p>
+  <p>Se a regra não for respeitada, acontece o <b>aliasing</b>: o som agudo "se disfarça" de um som mais grave que não existia. É como a roda do carro que, no vídeo, parece girar para trás.</p>
+  <pre>Frequência que aparece = | f - k x fs |  (o k que deixa o resultado entre 0 e fs/2)
+
+Tom de 6 kHz amostrado a 8 kHz -> |6 - 8| = 2 kHz   (deveria usar fs &gt; 12 kHz)
+Tom de 7 kHz amostrado a 8 kHz -> |7 - 8| = 1 kHz</pre>
+  <p>Como evitar: <b>filtro passa-baixa antialiasing</b> antes do conversor (corta o que passa de fs/2) e fs adequada. Aumentar bits <b>não</b> resolve aliasing (bits mexem na amplitude, não na frequência).</p>
+
+  <h3>Quanto pesa o PCM</h3>
+  <pre>Taxa = fs x bits x canais
+CD:       44.100 x 16 x 2 = 1.411.200 bit/s = 1411,2 kbit/s
+Telefone:  8.000 x  8 x 1 =    64.000 bit/s = 64 kbit/s
+Tamanho = taxa x segundos / 8     1 min de CD = 10,6 MB</pre>
+
+  <h3>O arquivo WAV</h3>
+  <p>WAV é um <b>contêiner</b>: um <b>cabeçalho de 44 bytes</b> (RIFF/WAVE, bloco "fmt" com formato, canais, taxa, bits, e bloco "data" com o tamanho) seguido do PCM cru. Detalhe importante para a prática: o tamanho só é conhecido no fim. No GStreamer, o <code>wavenc</code> só escreve o cabeçalho certo quando recebe o sinal de fim, o <b>EOS</b>. Sem EOS, o WAV fica inválido.</p>
+
+  <h3>Comprimindo áudio</h3>
+  <ul>
+    <li><b>Sem perdas</b> (FLAC): idêntico, ~2:1.</li>
+    <li><b>Com perdas</b> (MP3, AAC): usa um <b>modelo psicoacústico</b>. Sons abaixo do limiar de audição ou "mascarados" por um som mais forte perto são jogados fora. MP3 a 128 kbit/s ~ 11 vezes menor que o CD.</li>
+    <li><b>G.711</b> (usado nos exercícios 3 e 4): 8 kHz, 8 bits, mono = 64 kbit/s, com escala logarítmica (<b>mu-law = PCMU</b> nos EUA/Japão, <b>A-law = PCMA</b> na Europa/Brasil), que dá mais precisão aos sons baixos. Quase sem atraso e sem esforço de CPU: perfeito para tempo real.</li>
+  </ul>
+  <div class="guarde"><span class="rotulo">Guarde isto</span>
+    <p>Amostragem (tempo) -> quantização (amplitude) -> codificação (bits). fs &gt; 2 fmax. Aliasing = |f - k fs|. Taxa PCM = fs x b x canais. WAV precisa de EOS.</p>
+  </div>
+</article>
+
+<article class="cap" data-titulo="A viagem pela rede: tipos de aplicação" data-temas="redes">
+  <p class="historia">A Ana usa a internet de três jeitos diferentes no mesmo dia: de manhã assiste uma série (Netflix), à tarde vê um jogo de futebol ao vivo e à noite liga para o avô. São três tipos de aplicação, com exigências bem diferentes.</p>
+
+  <table>
+    <thead><tr><th></th><th>1. Streaming armazenado</th><th>2. Streaming ao vivo</th><th>3. Tempo real interativo</th></tr></thead>
+    <tbody>
+      <tr><td>O que é</td><td>Conteúdo já gravado, sob demanda</td><td>Gerado agora, de um para muitos</td><td>Duas ou mais pessoas conversando</td></tr>
+      <tr><td>Exemplos</td><td>Netflix, YouTube, Spotify</td><td>Lives, futebol, IPTV</td><td>VoIP, Meet, WhatsApp vídeo, jogos online</td></tr>
+      <tr><td>Atraso tolerado</td><td>Alguns segundos no início</td><td>Alguns segundos atrás do evento</td><td><b>~150 ms</b> (acima de ~400 ms a conversa trava)</td></tr>
+      <tr><td>Buffer</td><td>Grande (segundos)</td><td>Médio</td><td>Pequeno (dezenas de ms)</td></tr>
+      <tr><td>Protocolos</td><td>HTTP + DASH/HLS sobre TCP, CDN</td><td>HLS/DASH de baixa latência, RTMP, MPEG-TS</td><td>RTP/RTCP sobre UDP, SIP, WebRTC</td></tr>
+      <tr><td>Nos exercícios</td><td></td><td>Vídeo MPEG-TS/UDP (ex. 5)</td><td>Áudio RTP (ex. 3 e 4)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Como a Netflix chega rápido: CDN e streaming adaptativo</h3>
+  <p>O <b>servidor de origem</b> guarda o filme original. Cópias ficam em servidores espalhados perto das pessoas: a <b>CDN</b>. O vídeo é codificado em <b>várias qualidades</b> e cortado em <b>pedaços de poucos segundos</b>. Um arquivo de índice (manifesto: MPD no DASH, m3u8 no HLS) lista tudo. O player mede a velocidade da internet e, a cada pedaço, escolhe a qualidade. Internet piorou? Cai para 480p em vez de travar. Isso é <b>streaming adaptativo</b>.</p>
+
+  <h3>O buffer de reprodução</h3>
+  <p>O player guarda alguns segundos de vídeo antes de começar a tocar. Se a rede falha um pouco, ele consome o estoque. Se o estoque acaba: "carregando..." (rebuffering). Buffer grande = mais seguro, mais atraso para começar.</p>
+
+  <h3>Protocolos e para que servem</h3>
+  <ul>
+    <li><b>HTTP + DASH/HLS</b>: streaming armazenado e ao vivo, sobre TCP.</li>
+    <li><b>RTP</b>: transporta a mídia em tempo real (sobre UDP). <b>RTCP</b>: relatórios de qualidade.</li>
+    <li><b>RTSP</b>: "controle remoto" do fluxo (PLAY, PAUSE), usado em câmeras IP.</li>
+    <li><b>SIP</b>: sinalização da chamada (ligar, tocar, atender, desligar).</li>
+    <li><b>WebRTC</b>: chamadas direto no navegador (junta RTP, criptografia e travessia de NAT).</li>
+  </ul>
+</article>
+
+<article class="cap" data-titulo="Os correios da internet: UDP, TCP e RTP" data-temas="udprtp">
+  <p class="historia">A voz da Ana foi cortada em pacotinhos de 20 ms. Agora eles precisam viajar 300 km. Existem dois "serviços de entrega" na internet, e escolher o errado estraga a chamada.</p>
+
+  <h3>TCP: o correio com aviso de recebimento</h3>
+  <p>O TCP abre uma conexão, numera tudo, <b>confirma cada entrega</b>, <b>reenvia o que se perdeu</b> e entrega <b>em ordem</b>. Ótimo para baixar arquivos e páginas. Péssimo para conversa: se um pacote se perde, os seguintes ficam <b>esperando</b> o reenvio (bloqueio na cabeça da fila), e a voz atrasa cada vez mais.</p>
+
+  <h3>UDP: o panfleto jogado por baixo da porta</h3>
+  <p>O UDP só coloca endereço (porta) e manda. <b>Sem conexão, sem confirmação, sem reenvio, sem ordem.</b> Cabeçalho de só <b>8 bytes</b>. Se um pacote se perde, azar, os outros seguem. Para voz isso é melhor: perder 20 ms de som quase não se percebe; atrasar a conversa toda, sim. O UDP também permite <b>multicast</b> (um para muitos).</p>
+
+  <h3>RTP: a etiqueta que falta no UDP</h3>
+  <p>O UDP não diz nada sobre a mídia. O <b>RTP</b> coloca um cabeçalho de <b>12 bytes</b> com as informações para o receptor tocar direito:</p>
+  <table>
+    <thead><tr><th>Campo</th><th>Para quê</th></tr></thead>
+    <tbody>
+      <tr><td><b>Número de sequência</b></td><td>+1 a cada pacote. Pulou um número? Perda. Veio fora de ordem? Reordena.</td></tr>
+      <tr><td><b>Timestamp</b></td><td>Em que instante a amostra foi gravada, no relógio da mídia (8000 por segundo no áudio, 90.000 no vídeo). Serve para tocar no ritmo certo e medir jitter.</td></tr>
+      <tr><td><b>Payload type</b></td><td>Qual codec: <b>0 = PCMU</b>, <b>8 = PCMA</b>, 96 a 127 = dinâmicos.</td></tr>
+      <tr><td><b>SSRC</b></td><td>Número que identifica a fonte (o microfone da Ana).</td></tr>
+      <tr><td><b>Marker</b></td><td>Marca um evento, como o último pacote de um quadro de vídeo.</td></tr>
+    </tbody>
+  </table>
+  <p>O RTP <b>não garante</b> entrega nem qualidade. Ele só dá ao receptor as informações para lidar com os problemas. O <b>RTCP</b> anda junto (porta RTP + 1) mandando relatórios: quanto se perdeu, quanto de jitter, relógio para sincronizar áudio com vídeo. Usa no máximo ~5% da banda.</p>
+
+  <h3>A conta que sempre cai: overhead</h3>
+  <pre>G.711 (8 kHz, 8 bits) com 20 ms por pacote:
+  payload      = 8000 x 0,020 = 160 bytes
+  cabeçalhos   = IP 20 + UDP 8 + RTP 12 = 40 bytes
+  pacotes/s    = 1 / 0,020 = 50
+  taxa na rede = (160 + 40) x 8 x 50 = 80.000 bit/s = 80 kbit/s  (o codec sozinho é 64)
+  timestamp avança 160 a cada pacote
+
+Com 30 ms: payload 240 B, (240+40) x 8 / 0,030 = 74,7 kbit/s
+  -> pacote maior: menos cabeçalho, mas mais atraso e cada perda apaga mais som</pre>
+</article>
+
+<article class="cap" data-titulo="Os perigos da estrada: latência, jitter e perda" data-temas="qos">
+  <p class="historia">No meio da chamada, a voz do avô começa a sair picotada e com atraso. A culpa é de três vilões da rede. E existe um herói: o jitter buffer.</p>
+
+  <h3>Vilão 1: latência</h3>
+  <p>É o tempo da boca da Ana até o ouvido do avô. Soma tudo: encher o pacote (20 ms), codificar, viajar (distância + filas nos roteadores), esperar no buffer, decodificar e tocar. Na conversa, até ~150 ms é natural.</p>
+
+  <h3>Vilão 2: jitter</h3>
+  <p>A Ana manda um pacote a cada 20 ms, certinho. Mas cada pacote pega um "trânsito" diferente na rede e eles chegam com intervalos de 5, 40, 15, 30 ms... Essa <b>variação do atraso</b> é o jitter. Se o avô tocasse cada pacote assim que chega, o som sairia aos solavancos.</p>
+
+  <h3>Vilão 3: perda</h3>
+  <p>Alguns pacotes simplesmente <b>não chegam</b> (fila cheia no roteador, Wi-Fi ruim). E para tempo real, um pacote que chega <b>depois da hora de tocar</b> também é perdido: chegou tarde, não serve mais.</p>
+
+  <h3>O herói: jitter buffer</h3>
+  <p>O receptor guarda os pacotes numa "sala de espera" por um tempo fixo (a <b>latência do buffer</b>, por exemplo 200 ms), <b>coloca em ordem</b> pelo número de sequência e só então solta, no ritmo certo dos timestamps. Assim, atrasos menores que 200 ms ficam invisíveis.</p>
+  <div class="guarde"><span class="rotulo">Guarde isto: o compromisso</span>
+    <p><b>Buffer grande</b>: aguenta mais jitter (menos pacotes atrasados), mas a conversa fica atrasada. <b>Buffer pequeno</b>: resposta rápida, mas o que atrasa além da margem é descartado e o som picota. <b>Nenhum buffer recupera um pacote que se perdeu de verdade.</b></p>
+  </div>
+  <p>No GStreamer o herói se chama <code>rtpjitterbuffer</code>, com a propriedade <code>latency</code> (ms). Ele conta: <code>num-pushed</code> (entregues), <code>num-lost</code> (faltaram), <code>num-late</code> (chegaram tarde demais), <code>avg-jitter</code>.</p>
+
+  <h3>E contra a perda?</h3>
+  <ul>
+    <li><b>PLC</b> (ocultação): o receptor repete ou "inventa" o pedacinho que faltou.</li>
+    <li><b>FEC</b> (correção antecipada): o emissor manda informação extra para reconstruir o que se perder, sem pedir de novo. Gasta mais banda.</li>
+    <li><b>Intercalação</b>: espalha amostras vizinhas em pacotes diferentes; uma perda vira várias falhas minúsculas.</li>
+    <li><b>NACK</b> (pedir de novo): só quando há tempo, como em vídeo com buffer maior.</li>
+    <li>Pacotes pequenos (20 ms): cada perda apaga menos som.</li>
+  </ul>
+</article>
+
+<article class="cap" data-titulo="A fábrica: como o GStreamer funciona" data-temas="gstcli">
+  <p class="historia">O irmão da Ana resolve fazer o próprio programa de chamada. Ele descobre o <b>GStreamer</b>, uma biblioteca que funciona como uma <b>linha de montagem de fábrica</b>: cada máquina faz uma tarefa e passa a peça para a próxima.</p>
+
+  <h3>As peças</h3>
+  <ul>
+    <li><b>Elemento</b>: uma máquina da fábrica. Tem uma tarefa só: gerar som (<code>audiotestsrc</code>), converter (<code>audioconvert</code>), comprimir (<code>mulawenc</code>), mandar pela rede (<code>udpsink</code>), tocar (<code>autoaudiosink</code>).</li>
+    <li><b>Pipeline</b>: a linha de montagem inteira, com os elementos ligados em ordem.</li>
+    <li><b>Pads</b>: as "portas" de cada máquina. <b>src</b> = saída, <b>sink</b> = entrada. Ligar elementos = ligar o src de um no sink do próximo.</li>
+    <li><b>Buffers</b>: as "peças" que andam na esteira (pedaços de áudio ou quadros de vídeo, com timestamp).</li>
+    <li><b>Caps</b>: a "etiqueta" que diz o formato que passa por um pad, como <code>audio/x-raw,rate=8000,channels=1</code>. Os elementos vizinhos <b>negociam</b> um formato que os dois aceitem.</li>
+    <li><b>Propriedades</b>: os "botões" de cada máquina: <code>freq=440</code>, <code>port=5004</code>.</li>
+    <li><b>Bus</b>: o "alto-falante" da fábrica: avisa o programa de erros, de fim (EOS), de mudança de estado.</li>
+  </ul>
+  <pre>audiotestsrc ! audioconvert ! audioresample ! audio/x-raw,rate=8000,channels=1 ! mulawenc ! rtppcmupay ! udpsink
+   fonte         conversão      conversão       caps (etiqueta)                 codifica   empacota RTP  envia</pre>
+
+  <h3>Tipos de elemento</h3>
+  <p><b>Fontes</b> (só saída: *src), <b>filtros/conversores</b> (entrada e saída), <b>codificadores/decodificadores</b> (enc/dec), <b>muxers/demuxers</b> (juntam ou separam faixas num contêiner), <b>payloaders/depayloaders</b> (pay/depay: põem e tiram o cabeçalho RTP), <b>sinks</b> (só entrada: tocam, mostram, gravam, enviam).</p>
+
+  <h3>Estados</h3>
+  <pre>NULL  ->  READY  ->  PAUSED  ->  PLAYING
+nada     recursos   dados param    relógio
+alocado  prontos    no sink        corre</pre>
+
+  <h3>Testando sem programar: gst-launch-1.0</h3>
+  <pre>gst-launch-1.0 videotestsrc ! videoconvert ! autovideosink        (mostra vídeo de teste)
+gst-launch-1.0 audiotestsrc freq=440 ! audioconvert ! autoaudiosink (toca um tom)
+gst-inspect-1.0 videotestsrc                                       (mostra propriedades e caps)
+gst-device-monitor-1.0 Video                                       (lista câmeras)</pre>
+  <p>Regras: <code>!</code> liga elementos; <code>elemento propriedade=valor</code>; <code>name=x</code> dá nome; <code>-e</code> faz o Ctrl+C mandar EOS.</p>
+
+  <h3>Três detalhes que caem muito</h3>
+  <ol>
+    <li><b>Caps não convertem nada.</b> <code>video/x-raw,width=320</code> só <b>exige</b> esse formato. Quem converte é <code>videoscale</code> (tamanho), <code>videorate</code> (FPS), <code>videoconvert</code> (formato de cor), <code>audioconvert</code>/<code>audioresample</code> (áudio).</li>
+    <li><b>tee + queue.</b> O <code>tee</code> copia o fluxo para vários ramos. Cada ramo precisa começar com <code>queue</code>, que cria uma nova thread; sem isso um ramo trava o outro.
+      <pre>... ! tee name=t   t. ! queue ! ramo1   t. ! queue ! ramo2</pre></li>
+    <li><b>Pads dinâmicos.</b> O <code>decodebin</code> e o <code>tsdemux</code> só criam o pad de saída depois de descobrir o que há no arquivo/fluxo (pad <b>sometimes</b>). Em C, liga-se no sinal <code>pad-added</code>. Os pads do <code>tee</code> e dos muxers são <b>request</b> (criados quando pedidos). Os comuns são <b>always</b>.</li>
+  </ol>
+</article>
+
+<article class="cap" data-titulo="Escrevendo o programa em C" data-temas="gstc">
+  <p class="historia">O comando no terminal funciona. Agora o irmão da Ana precisa colocar isso num programa em C, porque o professor quer validar a porta, imprimir estatísticas e encerrar sozinho. A boa notícia: o esqueleto é sempre o mesmo.</p>
+
+  <h3>Os 6 passos de todo programa</h3>
+  <pre>#include &lt;gst/gst.h&gt;
+
+int main(int argc, char *argv[])
+{
+    gst_init(&amp;argc, &amp;argv);                                  /* 1. ligar o GStreamer */
+
+    GError *erro = NULL;                                      /* 2. montar a pipeline */
+    GstElement *pipeline = gst_parse_launch(
+        "audiotestsrc ! audioconvert ! autoaudiosink", &amp;erro);
+    if (erro) { g_printerr("%s\n", erro-&gt;message); return 1; }
+
+    gst_element_set_state(pipeline, GST_STATE_PLAYING);      /* 3. dar play */
+
+    GstBus *bus = gst_element_get_bus(pipeline);              /* 4. esperar erro ou fim */
+    GstMessage *msg = gst_bus_timed_pop_filtered(bus, 5 * GST_SECOND,
+                          (GstMessageType)(GST_MESSAGE_ERROR | GST_MESSAGE_EOS));
+    if (msg) gst_message_unref(msg);
+
+    gst_element_set_state(pipeline, GST_STATE_NULL);          /* 5. parar */
+    gst_object_unref(bus);                                    /* 6. liberar */
+    gst_object_unref(pipeline);
+    return 0;
+}</pre>
+  <p>O texto dentro do <code>gst_parse_launch</code> é <b>o mesmo do gst-launch-1.0</b>. Por isso a estratégia é: testar no terminal, depois colar no C. O repositório tem um <b>modelo pronto</b> que já faz tudo isso e mais: <code>modelos/modelo_base.c</code> (veja o último capítulo).</p>
+
+  <h3>Mexendo nos elementos pelo C</h3>
+  <pre>GstElement *jitter = gst_bin_get_by_name(GST_BIN(pipeline), "jitter");  /* name=jitter */
+g_object_set(jitter, "latency", (guint)200, "do-lost", TRUE, NULL);       /* NULL no fim! */
+gst_object_unref(jitter);</pre>
+  <p>Cuidado com os <b>tipos</b>: <code>timeout</code> do udpsrc é guint64 em nanossegundos, escreva <code>(guint64)(3 * GST_SECOND)</code>. Opções em texto (como <code>tune=zerolatency</code>) usam <code>gst_util_set_object_arg(G_OBJECT(enc), "tune", "zerolatency")</code>.</p>
+
+  <h3>Outras ferramentas</h3>
+  <ul>
+    <li><b>Encerrar gravando direito</b>: <code>gst_element_send_event(pipeline, gst_event_new_eos())</code>, esperar o EOS no bus e só então NULL. Senão WAV/MP4 ficam corrompidos.</li>
+    <li><b>Pad probe</b>: uma função chamada cada vez que um buffer passa por um pad. Serve para medir "quando chegou o 1o pacote", contar quadros por segundo. Retorna OK (continua), REMOVE (só uma vez) ou DROP (descarta).</li>
+    <li><b>GMainLoop</b>: em vez de ficar esperando parado, o programa registra funções que são chamadas quando algo acontece: <code>gst_bus_add_watch</code> (mensagem no bus), <code>g_timeout_add_seconds</code> (a cada N segundos). É o jeito de imprimir estatísticas a cada segundo e de fazer interface gráfica.</li>
+    <li><b>GTK</b>: a janela tem sua própria thread principal. Nada de <code>while</code>/<code>sleep</code> nos botões; probes atualizam a tela por <code>g_idle_add</code>.</li>
+  </ul>
+</article>
+
+<article class="cap" data-titulo="Os exercícios 1 e 2 contados como história" data-temas="exercicios gstcli">
+  <h3>Exercício 1: a primeira linha de montagem de vídeo</h3>
+  <p class="historia">O primeiro desafio foi mostrar um vídeo e, ao mesmo tempo, uma versão menor, em tons de cinza e com menos quadros por segundo.</p>
+  <pre>uridecodebin -> videoconvert -> tee
+                                 +-> queue -> videoconvert -> autovideosink          (original)
+                                 +-> queue -> videoconvert -> videoscale -> videorate
+                                      -> video/x-raw,format=GRAY8,width=320,height=180,framerate=10/1
+                                      -> videoconvert -> autovideosink               (cinza pequeno)</pre>
+  <p>O que se aprende: o <code>uridecodebin</code> tem pad dinâmico (<code>pad-added</code>); o <code>tee</code> com <code>queue</code>; caps não convertem, quem converte são <code>videoscale</code>/<code>videorate</code>/<code>videoconvert</code>; e uma probe pode contar quadros e calcular o FPS pelos timestamps (PTS).</p>
+
+  <h3>Exercício 2: digitalizar som e converter vídeo</h3>
+  <p class="historia">Depois veio o áudio: gravar um tom em WAV com diferentes números de bits e taxas, e converter um vídeo para MOV.</p>
+  <pre>audiotestsrc -> audioconvert -> audio/x-raw,format=S16LE,rate=44100,channels=1 -> wavenc -> filesink
+
+filesrc -> decodebin -+-> videoconvert -> x264enc -> h264parse -> queue -+
+                      +-> audioconvert -> audioresample -> PCM -> queue -+-> qtmux -> filesink (MOV)</pre>
+  <p>O que se aprende: os formatos U8, S16LE, S24LE, S32LE (bits por amostra); a taxa e o tamanho do arquivo (fs x bits x canais); o <code>audioconvert</code> é necessário porque a fonte não produz todos os formatos; o <code>qtmux</code> tem pads <b>request</b> (<code>video_%u</code>, <code>audio_%u</code>); codec (x264) x contêiner (MOV); e o arquivo só fica válido com EOS. Cuidado: <code>dec. ! queue</code> logo após o decodebin pode mandar vídeo para o ramo de áudio; o primeiro elemento depois de <code>dec.</code> deve ser <code>videoconvert</code> ou <code>audioconvert</code>.</p>
+</article>
+
+<article class="cap" data-titulo="Exercício 3: a primeira chamada (áudio RTP)" data-temas="ex3 udprtp">
+  <p class="historia">Hora de fazer a voz viajar. Primeiro na mesma máquina, de um terminal para o outro, com um tom de 440 Hz no lugar da voz.</p>
+  <pre>TRANSMISSOR
+audiotestsrc is-live=true (440 Hz)
+ -> audioconvert -> audioresample -> audio/x-raw,rate=8000,channels=1   (G.711 exige 8 kHz mono)
+ -> mulawenc                    (comprime para 8 bits mu-law: 64 kbit/s)
+ -> rtppcmupay                  (cabeçalho RTP: sequência, timestamp, payload 0)
+ -> udpsink host=127.0.0.1 port=5004
+
+RECEPTOR
+udpsrc port=5004 caps="application/x-rtp,media=audio,clock-rate=8000,encoding-name=PCMU,payload=0"
+ -> rtpjitterbuffer latency=200 (reordena e espera)
+ -> rtppcmudepay -> mulawdec -> audioconvert -> audioresample -> autoaudiosink</pre>
+  <div class="guarde"><span class="rotulo">A pergunta clássica</span>
+    <p><b>Por que o udpsrc precisa de caps?</b> Porque o UDP entrega só bytes, sem dizer o que são. Sem as caps, o jitter buffer não sabe o clock-rate (para entender os timestamps) e o depayloader não sabe o codec. A pipeline não negocia e não sai som.</p>
+  </div>
+  <p>Resultado: na mesma máquina, com buffer de 50 e 200 ms, <b>zero perdas e zero atrasados</b>. Sem jitter na rede, o buffer não tem o que absorver: só acrescenta atraso. Detalhe: cada pacote tinha 1024 amostras = <b>128 ms</b> de som (o tamanho padrão do bloco do audiotestsrc), cerca de 8 pacotes por segundo.</p>
+</article>
+
+<article class="cap" data-titulo="Exercício 4: entre dois computadores e uma rede ruim" data-temas="ex4 qos">
+  <p class="historia">Agora a voz tem que sair de um computador e chegar em outro. E, para entender o jitter buffer de verdade, o irmão da Ana estraga a rede de propósito.</p>
+
+  <h3>O que mudou em relação ao exercício 3</h3>
+  <ul>
+    <li><b>IP de destino</b> vindo de argumento ou de arquivo de configuração, <b>validado</b> (<code>g_hostname_is_ip_address</code>); porta 1 a 65535.</li>
+    <li><b>20 ms por pacote</b> com <code>rtppcmupay max-ptime=20000000</code> (antes 128 ms): padrão de VoIP, perda menos audível.</li>
+    <li><b>Estatísticas a cada segundo</b> (GMainLoop + <code>g_timeout_add_seconds</code>) lendo a propriedade <code>stats</code> do jitter buffer.</li>
+    <li><b><code>udpsrc timeout</code></b>: se passar 3 s sem pacote, chega no bus a mensagem <code>GstUDPSrcTimeout</code> ("nada chegando: confira IP, porta, firewall").</li>
+    <li>Fontes: seno, bipe (bom para perceber atraso), microfone.</li>
+    <li>Na rede real: descobrir o IP do receptor (<code>ipconfig</code>), liberar a porta UDP no firewall. O Wi-Fi da faculdade bloqueia aparelhos de se falarem (isolamento de clientes); a solução foi o <b>hotspot do celular</b>.</li>
+  </ul>
+
+  <h3>O experimento com a rede estragada (netsim)</h3>
+  <p>O elemento <code>netsim</code> foi colocado antes do <code>udpsink</code>: atrasa 30% dos pacotes de 0 a 120 ms e descarta 1%.</p>
+  <table>
+    <thead><tr><th>Situação</th><th>Buffer</th><th>Perda</th><th>Atrasados (num-late)</th><th>Latência</th></tr></thead>
+    <tbody>
+      <tr><td>Rede local perfeita</td><td>50 ms</td><td>0%</td><td>0</td><td>~70 ms</td></tr>
+      <tr><td>Rede local perfeita</td><td>500 ms</td><td>0%</td><td>0</td><td>~520 ms</td></tr>
+      <tr><td>Com netsim</td><td>50 ms</td><td><b>26,8%</b></td><td><b>263</b></td><td>~70 ms</td></tr>
+      <tr><td>Com netsim</td><td>500 ms</td><td><b>1,4%</b></td><td><b>0</b></td><td>~520 ms</td></tr>
+    </tbody>
+  </table>
+  <p><b>Interpretação</b>: com 50 ms, todo pacote atrasado mais de 50 ms chegava tarde e era jogado fora: 1 em cada 4, som picotado. Com 500 ms, todo atraso de até 120 ms cabia na espera: nenhum atrasado. A perda <b>não zerou</b> porque o netsim descarta 1% de verdade, e buffer nenhum ressuscita pacote perdido. O preço: meio segundo de atraso.</p>
+  <div class="naprova"><span class="rotulo">Na prova</span>
+    <p>"Qual buffer você usaria?" Para <b>voz</b>: algo perto do atraso máximo da rede, ~120 a 150 ms (500 ms atrapalha a conversa). Para uma <b>transmissão ao vivo</b> (jogo): 500 ms ou mais, ninguém percebe e não picota.</p>
+  </div>
+</article>
+
+<article class="cap" data-titulo="Exercício 5: o vídeo que demorava a aparecer" data-temas="ex5 mpeg2">
+  <p class="historia">Por fim, vídeo pela rede. Funcionava... mas quando o avô abria o programa depois do transmissor já estar rodando, ele ficava <b>7 segundos olhando uma tela preta</b>, mesmo com os pacotes chegando. Hora de bancar o detetive.</p>
+  <pre>TRANSMISSOR
+videotestsrc is-live=true -> video/x-raw,width=640,height=360,framerate=25/1 -> videoconvert
+ -> x264enc tune=zerolatency key-int-max=25 -> h264parse config-interval=-1
+ -> mpegtsmux alignment=7 -> udpsink host=IP port=5000 sync=false
+
+RECEPTOR (ou VLC em udp://@:5000)
+udpsrc port=5000 caps="video/mpegts,systemstream=true,packetsize=188"
+ -> tsdemux latency=200 -> queue -> h264parse -> avdec_h264 -> videoconvert -> autovideosink</pre>
+
+  <h3>A investigação</h3>
+  <p>Duas <b>pad probes</b> no receptor: uma no <code>udpsrc</code> (chegou o 1o pacote? a rede funciona) e outra depois do decodificador (saiu o 1o quadro? há imagem). Os pacotes chegavam na hora; o quadro só ~7 s depois. O FPS, quando aparecia, era normal (25) e a CPU baixa. Então não era "falta de fluidez": era <b>ausência de vídeo</b> + <b>atraso</b>.</p>
+  <p><b>O culpado</b>: o x264, por padrão, só gera um quadro-chave (IDR) a cada <b>250 quadros = 10 s</b>. O decodificador só consegue começar num quadro I (capítulo do MPEG!). Quem entrava no meio esperava o próximo.</p>
+
+  <h3>Os ajustes e os números</h3>
+  <table>
+    <thead><tr><th>Ajuste</th><th>O que faz</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td><code>key-int-max=25</code></td><td>um quadro-chave por segundo</td><td>1o quadro: <b>7,03 s -> 1,09 s</b></td></tr>
+      <tr><td><code>h264parse config-interval=-1</code></td><td>repete SPS/PPS (os "parâmetros" do H.264) a cada quadro-chave</td><td>quem entra no meio consegue decodificar</td></tr>
+      <tr><td><code>tune=zerolatency</code></td><td>o codificador não segura quadros para pensar</td><td>atraso do codificador <b>439 ms -> ~2 ms</b></td></tr>
+      <tr><td><code>tsdemux latency=200</code></td><td>o receptor espera menos (padrão 700 ms)</td><td>latência <b>~755 -> ~258 ms</b></td></tr>
+      <tr><td><code>alignment=7</code></td><td>7 pacotes TS (7 x 188 = 1316 B) por datagrama</td><td>cabe no MTU de 1500, sem fragmentar</td></tr>
+      <tr><td><code>sync=false</code></td><td>envia assim que fica pronto</td><td>menos atraso no envio</td></tr>
+    </tbody>
+  </table>
+
+  <h3>A Parte 2: interfaces gráficas (GTK)</h3>
+  <p>Servidor e cliente com janelas: campos de IP, porta, resolução, bitrate; botões Iniciar e Interromper; indicador de estado. Lições: <b>validar antes</b> de criar a pipeline; nada que bloqueie nos botões (bus watch e timers no loop do GTK); probes atualizam a tela com <code>g_idle_add</code>; vídeo dentro da janela com <code>gtk4paintablesink</code> (GTK 4) ou <code>gtksink</code> (GTK 3); ao fechar, pipeline em NULL e liberar tudo. E a frase que resume: <b>"PLAYING não significa vídeo na tela"</b>; por isso o cliente mostra "aguardando pacotes", "recebendo sem vídeo", "reproduzindo N fps".</p>
+</article>
+
+<article class="cap" data-titulo="O dia da prova: como fazer a parte prática" data-temas="gstcli gstc ex3 ex4 ex5">
+  <p class="historia">Chegou o dia. O professor entrega o enunciado: "adapte e integre as funcionalidades das aulas". Pode consultar o GitHub, não pode usar IA. Respira: você tem um roteiro e um programa pronto.</p>
+
+  <h3>O roteiro</h3>
+  <ol>
+    <li><b>Leia e sublinhe</b>: de onde vem a mídia (tom, microfone, arquivo, câmera)? Para onde vai (som, janela, arquivo, rede)? Qual formato (PCMU, PCMA, H.264, WAV)? Quais argumentos (IP, porta, segundos)?</li>
+    <li><b>Desenhe a linha de montagem</b> no papel: fonte -> conversão -> codificador -> empacotador -> saída. Se tem dois destinos, é um <code>tee</code> com <code>queue</code> em cada ramo.</li>
+    <li><b>Ache a receita</b> no arquivo <code>RECEITAS-PRATICA.md</code> do repositório (seção 1 tem a tabela "se pedirem X, use Y").</li>
+    <li><b>Teste no terminal</b> com <code>gst-launch-1.0</code>. Funcionou? Ótimo, a parte difícil acabou.</li>
+    <li><b>Copie o modelo</b>: <code>copy modelos\modelo_base.c prova\prova.c</code>.</li>
+    <li><b>Cole a pipeline</b> no <code>#define</code> certo, trocando IP por <code>%s</code>, porta por <code>%d</code> e <code>"</code> internas por <code>\"</code>.</li>
+    <li><b>Compile</b>: <code>powershell -ExecutionPolicy Bypass -File scripts/compilar-simples.ps1 prova/prova.c</code>.</li>
+    <li><b>Rode</b>: receptor primeiro, transmissor depois.</li>
+    <li><b>Comente o código</b> explicando cada elemento com as palavras deste guia. O professor avalia o entendimento.</li>
+  </ol>
+
+  <h3>O modelo pronto faz sozinho</h3>
+  <ul>
+    <li>três modos: <code>transmissor IP PORTA SEGUNDOS</code>, <code>receptor PORTA LATENCIA SEGUNDOS</code>, <code>local SEGUNDOS ARQUIVO</code>;</li>
+    <li>validação de IP, porta e números;</li>
+    <li>erro de montagem e erros do bus mostrados na tela;</li>
+    <li>estatísticas do jitter buffer a cada segundo (se ele se chamar <code>jitter</code>);</li>
+    <li>EOS no fim (WAV/MP4 válidos), NULL e liberação de memória;</li>
+    <li>funções prontas para medir o 1o pacote e contar quadros por segundo.</li>
+  </ul>
+
+  <h3>Exemplo completo: "transmita PCMA e grave em WAV ao mesmo tempo"</h3>
+  <p>No <code>prova.c</code>, troque só os dois textos:</p>
+  <pre>#define PIPELINE_TRANSMISSOR                                                         \
+    "audiotestsrc is-live=true wave=sine freq=440 ! audioconvert ! audioresample "   \
+    "! audio/x-raw,format=S16LE,rate=8000,channels=1 ! tee name=t "                  \
+    "t. ! queue ! alawenc ! rtppcmapay max-ptime=20000000 ! udpsink host=%s port=%d " \
+    "t. ! queue ! wavenc ! filesink location=gravacao.wav"
+
+#define PIPELINE_RECEPTOR                                                                 \
+    "udpsrc port=%d caps=\"application/x-rtp,media=(string)audio,clock-rate=(int)8000,"   \
+    "encoding-name=(string)PCMA,payload=(int)8\" "                                        \
+    "! rtpjitterbuffer name=jitter latency=%d do-lost=true ! rtppcmadepay ! alawdec "     \
+    "! audioconvert ! audioresample ! autoaudiosink"</pre>
+  <pre>.\prova\build\prova.exe receptor 5004 200 20
+.\prova\build\prova.exe transmissor 127.0.0.1 5004 15</pre>
+
+  <h3>E na parte teórica (discursivas)</h3>
+  <p>Para cada pergunta "explique como funciona X", use a fórmula: <b>(1) o que é</b> (definição em uma frase), <b>(2) como funciona</b> (os passos, na ordem), <b>(3) por que é assim</b> (qual problema resolve), <b>(4) exemplo ou número</b> (de preferência dos exercícios: 26,8% x 1,4%, 7 s x 1 s, 439 ms x 2 ms, 80 kbit/s). Treine com as discursivas do <b>Simulado</b>: escreva antes de ver a resposta-modelo.</p>
+</article>

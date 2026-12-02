@@ -1,8 +1,8 @@
-<title>Simulado Sistemas Multimídia</title>
+<title>Guia e Simulado Multimídia</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Serif+4:ital,wght@0,400;1,400;1,600&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: uma folha de prova em coluna única (~46rem), barra fixa com cronômetro, seções por conteúdo como "Partes" de uma prova impressa. */
 :root {
@@ -164,21 +164,753 @@ p.aviso { display: block; }
 .tema .barra-t { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--bad-soft); overflow: hidden; }
 .tema .barra-t i { display: block; height: 100%; background: var(--ok); }
 .tema .pct { text-align: right; font-family: var(--font-mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+/* Abas Guia / Simulado */
+.abas { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--rule); }
+.aba { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--muted); text-decoration: none; padding: 0.6rem 0.9rem 0.5rem; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.aba:hover { color: var(--ink); }
+.aba[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.aba:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Guia em capítulos */
+.guia-topo .linha-ctl { justify-content: space-between; align-items: end; }
+.guia-topo select { width: 100%; }
+.sumario { margin: 0; padding-left: 1.6rem; columns: 2 16rem; column-gap: 1.5rem; font-size: 0.95rem; }
+.sumario li { break-inside: avoid; padding-block: 0.1rem; }
+.sumario a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.sumario a:hover, .sumario a[aria-current="true"] { color: var(--accent); text-decoration-color: currentColor; }
+details > summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+details[open] > summary { margin-bottom: 0.6rem; }
+.cap { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 1.4rem 1.25rem; display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+.cap-cab { display: flex; flex-direction: column; gap: 0.35rem; padding-bottom: 0.9rem; border-bottom: 2px solid var(--ink); }
+.cap-cab h2 { font-size: clamp(1.4rem, 4vw, 1.75rem); font-weight: 800; }
+.cap h3 { font-size: 1.1rem; margin-top: 0.7rem; }
+.cap ul, .cap ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.cap li > pre { margin-top: 0.4rem; }
+.historia { font-family: "Source Serif 4", Georgia, serif; font-style: italic; font-size: 1.12rem; line-height: 1.6; color: var(--ink); }
+.historia b { font-weight: 600; }
+.tabela { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; }
+.cap table { width: 100%; border-collapse: collapse; font-size: 0.93rem; min-width: 30rem; }
+.cap th, .cap td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+.cap th { font-family: var(--font-display); font-size: 0.85rem; background: var(--paper); }
+.cap tr:last-child td { border-bottom: 0; }
+.cap pre { margin: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 0.75rem 0.9rem; overflow-x: auto; font-size: 0.8rem; line-height: 1.5; white-space: pre; }
+.guarde, .naprova { border-radius: 8px; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.guarde { background: var(--accent-soft); border: 1px solid var(--accent); }
+.naprova { background: var(--warn-soft); border: 1px solid var(--warn); }
+.rotulo { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.naprova .rotulo { color: var(--warn); }
+.obs { font-size: 0.93rem; color: var(--muted); }
+.treinar { margin-top: 0.6rem; padding-top: 1rem; border-top: 1px dashed var(--rule); display: flex; flex-direction: column; gap: 0.7rem; align-items: flex-start; }
+.guia-nav { justify-content: space-between; }
+.guia-nav .btn { max-width: 100%; text-align: left; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn:disabled:hover { border-color: var(--rule); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 
 <div class="wrap">
   <header class="cabecalho">
-    <span class="eyebrow">Sistemas Multimídia - Avaliação simulada</span>
-    <h1>Simulado Sistemas Multimídia</h1>
-    <p class="muted">Teoria dos slides (som, imagem, compressão, MPEG, áudio digital, redes multimídia) e prática de GStreamer dos exercícios 1 a 5.</p>
+    <span class="eyebrow">Sistemas Multimídia - Guia de estudo e avaliação simulada</span>
+    <h1>Sistemas Multimídia: guia e simulado</h1>
+    <p class="muted">Primeiro leia o guia, contado como uma história em capítulos, do zero. Depois treine no simulado. Cobre a teoria dos slides (imagem, compressão, MPEG, som, áudio digital, redes multimídia) e a prática de GStreamer dos exercícios 1 a 5.</p>
     <div class="linha">
       <span><b>Disciplina:</b> Sistemas Multimídia</span>
+      <span><b>Guia:</b> <span id="totalCaps">0</span> capítulos</span>
       <span><b>Banco:</b> <span id="totalBanco">0</span> questões</span>
       <span><b>Conteúdos:</b> <span id="totalTemas">0</span></span>
     </div>
   </header>
 
+  <nav class="abas" aria-label="Seções">
+    <a class="aba" id="tabGuia" href="#guia">Guia em capítulos</a>
+    <a class="aba" id="tabSimulado" href="#simulado">Simulado</a>
+  </nav>
+
+  <!-- Guia em capítulos -->
+  <section id="abaGuia" class="wrap">
+    <div class="folha guia-topo">
+      <p>Comece pelo capítulo 1 e avance com o botão no fim de cada capítulo. Os quadros <b>Guarde isto</b> são o mínimo para decorar; os quadros <b>Na prova</b> mostram como o assunto costuma ser cobrado. No fim de cada capítulo há um botão para treinar aquele conteúdo no simulado. Os trechos de código prontos para a parte prática estão no repositório, em <code>RECEITAS-PRATICA.md</code> e <code>modelos/modelo_base.c</code>.</p>
+      <div class="linha-ctl">
+        <div class="campo" style="flex:1 1 18rem"><label for="selCap">Ir para o capítulo</label><select id="selCap"></select></div>
+        <span class="muted mono" id="capPos" style="font-size:0.85rem">Capítulo 1</span>
+      </div>
+      <div class="trilho" aria-hidden="true"><i id="capBar"></i></div>
+      <details><summary>Ver todos os capítulos</summary><ol class="sumario" id="sumario"></ol></details>
+    </div>
+    <div id="capitulos">
+<!-- Guia em capitulos, parte 1 (capitulos 1 a 9). Cada <article class="cap"> vira um capitulo.
+     data-titulo = nome no indice; data-temas = conteudos do simulado ligados ao capitulo. -->
+
+<article class="cap" data-titulo="O começo: o que é multimídia" data-temas="multimidia">
+  <p class="historia">Esta é a história da <b>Ana</b>. Ela mora numa cidade e o avô dela, o <b>seu Bruno</b>, mora em outra, a 300 km. A Ana quer três coisas: mandar uma <b>foto</b> para o avô, mandar uma <b>música</b> que ela gravou e, no domingo, fazer uma <b>chamada de vídeo</b> com ele. Para isso acontecer, o computador precisa transformar luz e som em números, encolher esses números, mandar pela internet e transformar de volta em luz e som do outro lado. Cada capítulo deste guia é uma etapa dessa viagem.</p>
+
+  <h3>Multimídia é misturar mídias</h3>
+  <p><b>Mídia</b> é uma forma de representar informação: texto, imagem, desenho, áudio, vídeo, animação. <b>Multimídia</b> é quando um sistema de computador junta e controla <b>várias mídias ao mesmo tempo</b>. A chamada de vídeo da Ana é multimídia: tem vídeo, áudio e às vezes texto (o chat).</p>
+
+  <div class="guarde"><span class="rotulo">Guarde isto</span>
+    <p>Sistema multimídia = sistema que integra, sob controle do computador, pelo menos uma mídia <b>contínua</b> (áudio, vídeo) e uma <b>discreta</b> (texto, imagem).</p>
+  </div>
+
+  <h3>Como as mídias são classificadas</h3>
+  <table>
+    <thead><tr><th>Critério</th><th>Tipos</th><th>Exemplo da Ana</th></tr></thead>
+    <tbody>
+      <tr><td>Tempo (natureza espaço-temporal)</td><td><b>Discreta</b> (estática, não depende do tempo) x <b>contínua</b> (dinâmica, depende do tempo)</td><td>A foto é discreta. A música e a chamada são contínuas: se tocar fora do ritmo, estraga.</td></tr>
+      <tr><td>Origem</td><td><b>Capturada</b> (vem do mundo real por um sensor) x <b>sintetizada</b> (gerada pelo computador)</td><td>A foto da câmera é capturada. Um desenho no Paint é sintetizado.</td></tr>
+      <tr><td>Interação</td><td><b>Linear / passiva</b> (só assiste) x <b>interativa</b> (o usuário escolhe)</td><td>Ver um filme x jogar um jogo.</td></tr>
+      <tr><td>Navegação</td><td>Linear, hierárquica, não linear (hipermídia, com links)</td><td>Um slide atrás do outro x um site com links.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Onde a multimídia roda</h3>
+  <ul>
+    <li><b>Standalone</b>: tudo na própria máquina (um jogo offline, um player de vídeo com o arquivo no disco).</li>
+    <li><b>Distribuído</b>: depende de uma rede entre servidor e cliente (Netflix, videoconferência). A chamada da Ana é distribuída.</li>
+  </ul>
+  <p>Tipos de serviço: <b>conversação</b> (tempo real nos dois sentidos: telefone, videoconferência), <b>mensagem</b> (assíncrono: e-mail com anexo), <b>recuperação</b> (o usuário busca algo pronto: VOD, vídeo sob demanda; IOD, informação sob demanda). Outros exemplos vistos: telemedicina, educação a distância, jogos, cinema interativo.</p>
+
+  <div class="naprova"><span class="rotulo">Na prova</span>
+    <p>Costuma cair: "defina sistema multimídia", "dê um exemplo de mídia contínua e discreta", "videoconferência é que tipo de serviço?" (conversação).</p>
+  </div>
+</article>
+
+<article class="cap" data-titulo="A foto da Ana: imagem digital" data-temas="imagem">
+  <p class="historia">A Ana tira uma foto do cachorro dela com o celular. A lente junta a luz, mas o celular não guarda "luz": guarda uma tabela enorme de números. Vamos entender essa tabela.</p>
+
+  <h3>Pixel e nível de cinza</h3>
+  <p>Uma imagem digital é uma <b>grade de quadradinhos</b>, como um papel quadriculado. Cada quadradinho é um <b>pixel</b> (picture element). Matematicamente, a imagem é uma função <b>f(x, y)</b>: para cada posição (x, y) existe um número, que é a <b>intensidade</b> (o <b>nível de cinza</b>) daquele ponto.</p>
+  <p>Com <b>8 bits</b> por pixel, cada pixel pode valer de 0 (preto) a 255 (branco): são <b>2^8 = 256 níveis</b>. Com 1 bit são só 2 níveis (preto e branco). Menos níveis = a imagem fica com "manchas" (falsos contornos).</p>
+  <pre>Níveis = 2^bits     1 bit = 2    4 bits = 16    8 bits = 256</pre>
+
+  <h3>Cor: RGB</h3>
+  <p>Uma foto colorida tem <b>três números por pixel</b>: quanto de <b>vermelho (R)</b>, <b>verde (G)</b> e <b>azul (B)</b>. Cada um com 8 bits = 24 bits por pixel = mais de 16 milhões de cores. É como ter três imagens em tons de cinza empilhadas, uma por canal.</p>
+  <pre>Tamanho sem compressão = largura x altura x bytes por pixel
+640 x 480 x 3 bytes = 921.600 bytes (quase 1 MB)</pre>
+
+  <h3>Como a câmera enxerga cor: filtro de Bayer</h3>
+  <p>Cada sensorzinho da câmera só mede <b>quanta luz</b> chega, não a cor. Então coloca-se na frente um mosaico de filtros coloridos num padrão <b>2x2</b>: <b>dois verdes, um vermelho e um azul</b> (o olho humano é mais sensível ao verde). Cada pixel do sensor registra só uma cor. Depois, o processo de <b>demosaicing</b> "adivinha" as duas cores que faltam em cada pixel olhando os vizinhos.</p>
+  <pre>G R G R
+B G B G      &lt;- padrão de Bayer: metade verde
+G R G R</pre>
+
+  <h3>Resolução</h3>
+  <p><b>Resolução</b> é a quantidade de detalhes que a imagem consegue mostrar, ligada ao número de pixels. Exemplo da aula: uma cratera de 550 km aparece com 55 pixels de diâmetro, então cada pixel vale 10 km. Se aparecesse com 27 pixels, cada pixel valeria ~20 km: medidas menos precisas. <b>Diminuir a resolução joga informação fora</b>; ampliar de novo não traz os detalhes de volta.</p>
+
+  <div class="guarde"><span class="rotulo">Guarde isto</span>
+    <p>Pixel = ponto da grade. Nível de cinza = valor do pixel (2^b níveis). RGB = 3 canais. Bayer = mosaico 2x2 (2 G, 1 R, 1 B) + demosaicing. Resolução = quantidade de pixels/detalhe.</p>
+  </div>
+  <p class="obs">Curiosidades da aula: a primeira imagem digital (um bebê, 5 x 5 cm) foi feita por Russell Kirsch no NBS (hoje NIST). A famosa imagem "Lena" (1972, digitalizada em 1973) virou padrão para testar compressão. Visão computacional é a ciência das "máquinas que enxergam": baixo nível (pré-processamento), nível intermediário (extração de características) e alto nível (reconhecimento).</p>
+</article>
+
+<article class="cap" data-titulo="Vizinhos, conectividade e distâncias" data-temas="imagem">
+  <p class="historia">O computador quer achar o cachorro na foto. Para isso ele precisa saber quais pixels estão "grudados" uns nos outros e formam um objeto. Daí vêm as ideias de vizinhança e distância.</p>
+
+  <h3>Vizinhança</h3>
+  <p>Pegue um pixel <b>p</b> na posição (x, y).</p>
+  <pre>      (x-1,y-1) (x-1,y) (x-1,y+1)
+      (x,y-1)     p     (x,y+1)
+      (x+1,y-1) (x+1,y) (x+1,y+1)</pre>
+  <ul>
+    <li><b>N4(p)</b>: os 4 vizinhos de cima, baixo, esquerda e direita (compartilham um lado).</li>
+    <li><b>ND(p)</b>: os 4 vizinhos das diagonais (compartilham só um canto).</li>
+    <li><b>N8(p) = N4 + ND</b>: os 8 em volta.</li>
+  </ul>
+
+  <h3>Conectividade</h3>
+  <p>Dois pixels estão <b>conectados</b> se (1) são vizinhos e (2) seus valores obedecem a um critério de semelhança, por exemplo os dois pertencem ao conjunto V = {1} (os dois são "cachorro"). Existe <b>conectividade-4</b> (usando N4), <b>conectividade-8</b> (usando N8) e <b>conectividade-m</b> (mista), que usa as diagonais só quando não há caminho pelos lados, para evitar caminhos duplicados.</p>
+
+  <h3>Distâncias entre p = (x1, y1) e q = (x2, y2)</h3>
+  <table>
+    <thead><tr><th>Nome</th><th>Fórmula</th><th>Ideia</th><th>p=(2,3), q=(5,7)</th></tr></thead>
+    <tbody>
+      <tr><td>Euclidiana</td><td>sqrt((x1-x2)^2 + (y1-y2)^2)</td><td>régua, linha reta</td><td>sqrt(9+16) = 5</td></tr>
+      <tr><td>City-block (D4)</td><td>|x1-x2| + |y1-y2|</td><td>andar nos quarteirões, sem diagonal</td><td>3 + 4 = 7</td></tr>
+      <tr><td>Chessboard (D8)</td><td>max(|x1-x2|, |y1-y2|)</td><td>rei do xadrez, diagonal vale 1</td><td>max(3, 4) = 4</td></tr>
+    </tbody>
+  </table>
+
+  <div class="naprova"><span class="rotulo">Na prova</span>
+    <p>Calcule as três distâncias para dois pontos dados. Dica: faça primeiro as diferenças |dx| e |dy|; aí a city-block é a soma, a chessboard é o maior, e a euclidiana é a hipotenusa.</p>
+  </div>
+</article>
+
+<article class="cap" data-titulo="A foto é pesada demais: por que comprimir" data-temas="compressao">
+  <p class="historia">A Ana tenta mandar 50 fotos sem compressão e o celular avisa: "arquivo grande demais". Cada foto de 12 megapixels em RGB tem 36 MB. Ela precisa <b>encolher</b> as fotos sem que o avô perceba diferença. Isso é compressão.</p>
+
+  <h3>A ideia central: redundância</h3>
+  <p>Comprimir é tirar o que é <b>redundante</b> (repetido, previsível ou que ninguém percebe). Há três tipos:</p>
+  <ol>
+    <li><b>Redundância de codificação</b>: usar bits demais. Se o cinza 120 aparece em metade da foto, é desperdício gastar 8 bits nele toda vez; daria para usar 1 bit. Quem resolve: <b>Huffman</b>.</li>
+    <li><b>Redundância interpixel</b> (espacial): pixels vizinhos são parecidos. O céu azul é quase o mesmo número repetido. Quem resolve: <b>RLE, LZW, predição, DCT</b>. No vídeo há também a <b>temporal</b> (um quadro parece com o seguinte).</li>
+    <li><b>Redundância psicovisual</b>: detalhes que o olho humano não percebe. Pode jogar fora. Quem faz: a <b>quantização</b> (JPEG, MPEG). É aqui que entra a perda.</li>
+  </ol>
+
+  <h3>Com perdas x sem perdas</h3>
+  <ul>
+    <li><b>Sem perdas</b> (lossless): descomprimiu, ficou idêntico. Obrigatório para texto, programas e imagens médicas. Ex.: Huffman, LZW, RLE, PNG, ZIP. Ganho modesto.</li>
+    <li><b>Com perdas</b> (lossy): o resultado é parecido, não igual, mas muito menor. Ex.: JPEG, MPEG, MP3.</li>
+  </ul>
+
+  <h3>Medindo a compressão</h3>
+  <pre>Taxa de compressão:      C = n1 / n2        (bits antes / bits depois)
+Redundância relativa:    R = 1 - 1/C
+
+Ex.: 8 bits/pixel -> 2,7 bits/pixel
+     C = 8 / 2,7 = 2,96
+     R = 1 - 1/2,96 = 0,663  -> 66,3% dos dados eram redundantes</pre>
+
+  <h3>O modelo de compressão</h3>
+  <pre>CODIFICADOR:   imagem -> [mapeador] -> [quantizador] -> [codificador de símbolos] -> arquivo
+DECODIFICADOR: arquivo -> [decodificador de símbolos] -> [mapeador inverso] -> imagem</pre>
+  <p>O <b>mapeador</b> transforma os dados para ficar fácil comprimir (ex.: DCT, diferenças entre vizinhos); é reversível. O <b>quantizador</b> arredonda e joga detalhes fora; é <b>irreversível</b>, por isso não existe "quantizador inverso" no decodificador. O <b>codificador de símbolos</b> escreve com o menor número de bits (Huffman); é reversível.</p>
+
+  <div class="guarde"><span class="rotulo">Guarde isto</span>
+    <p>3 redundâncias: codificação (Huffman), interpixel (RLE, LZW, DCT), psicovisual (quantização, com perdas). C = n1/n2, R = 1 - 1/C. A única etapa com perda é o quantizador.</p>
+  </div>
+</article>
+
+<article class="cap" data-titulo="Os truques sem perdas: entropia, Huffman, RLE e LZW" data-temas="compressao">
+  <p class="historia">O irmão da Ana, que adora matemática, explica: "dá para encolher sem perder nada, desde que a gente seja esperto com os bits". Vamos ver três truques.</p>
+
+  <h3>Entropia: o limite</h3>
+  <p>A <b>entropia</b> H diz o <b>número médio mínimo de bits por símbolo</b> que qualquer código sem perdas consegue. Quanto mais previsível a imagem, menor a entropia.</p>
+  <pre>H = - soma( p x log2(p) )
+
+4 tons com probabilidades 0,5 / 0,25 / 0,125 / 0,125:
+H = 0,5x1 + 0,25x2 + 0,125x3 + 0,125x3 = 1,75 bits/símbolo
+(log2(1/0,5)=1, log2(1/0,25)=2, log2(1/0,125)=3)</pre>
+
+  <h3>Huffman: códigos curtos para o que é comum</h3>
+  <p>É a ideia do código Morse: letras comuns têm códigos curtos. Passo a passo:</p>
+  <ol>
+    <li>Ordene os símbolos da maior para a menor probabilidade.</li>
+    <li><b>Some as duas menores</b> e forme um "símbolo novo". Reordene. Repita até sobrarem dois.</li>
+    <li>Volte o caminho dando <b>0</b> para um lado e <b>1</b> para o outro em cada junção.</li>
+  </ol>
+  <pre>Símbolo  Prob.   Código
+  a      0,5     0
+  b      0,25    10
+  c      0,125   110
+  d      0,125   111
+
+Comprimento médio L = 0,5x1 + 0,25x2 + 0,125x3 + 0,125x3 = 1,75 bits
+Código fixo precisaria de 2 bits  ->  C = 2 / 1,75 = 1,14</pre>
+  <p>Exemplo da aula com 6 símbolos (0,4 / 0,3 / 0,1 / 0,1 / 0,06 / 0,04): códigos 1 / 00 / 011 / 0100 / 01010 / 01011, L = 2,2 bits contra 3 bits fixos. O código é <b>de prefixo</b>: nenhum código começa com outro, então dá para decodificar lendo bit a bit sem confusão.</p>
+
+  <h3>RLE: contar repetições</h3>
+  <p>Em vez de escrever "branco branco branco branco branco preto preto", escreve "(branco, 5) (preto, 2)". Ótimo para desenhos e imagens com áreas lisas. Em imagens com ruído pode até aumentar o tamanho.</p>
+
+  <h3>LZW: um dicionário que cresce</h3>
+  <p>O LZW começa com um dicionário com os 256 valores possíveis (0 a 255). Conforme lê a imagem, ele <b>vai anotando sequências novas</b> com códigos novos (256, 257, ...). Da próxima vez que a sequência aparecer, ele manda só o código.</p>
+  <pre>Sequência: 39 39 126 126 39 39 126 126
+
+Lido     Sai    Entrada nova no dicionário
+39 39    39     256 = 39-39
+39 126   39     257 = 39-126
+126 126  126    258 = 126-126
+126 39   126    259 = 126-39
+39 39    (já existe 256: continua)
+39-39 126  256  260 = 39-39-126
+...</pre>
+  <p>Regra: lê o próximo pixel c. Se "o que já reconheci + c" está no dicionário, continua juntando. Se não está, manda o código do que reconheceu, cria a entrada nova e recomeça a partir de c. O decodificador reconstrói o mesmo dicionário sozinho. Usado em GIF, TIFF e PDF.</p>
+
+  <div class="naprova"><span class="rotulo">Na prova</span>
+    <p>"Calcule a entropia", "monte o código de Huffman e o comprimento médio", "explique o LZW com este exemplo". Na discursiva, explique o passo a passo e diga qual redundância cada técnica remove.</p>
+  </div>
+</article>
+
+<article class="cap" data-titulo="O truque com perdas: JPEG" data-temas="compressao">
+  <p class="historia">Nem os truques sem perdas bastaram: as fotos ainda estão grandes. A Ana salva como JPEG e cada foto cai de 36 MB para 3 MB, e o avô nem percebe diferença. Como?</p>
+
+  <h3>O JPEG passo a passo</h3>
+  <ol>
+    <li><b>Separar brilho e cor</b>: converte RGB para YCbCr (Y = brilho, Cb e Cr = cor). Como o olho liga mais para o brilho, a cor pode ficar com menos resolução.</li>
+    <li><b>Cortar em blocos 8x8</b> pixels e <b>subtrair 128</b> de cada valor (de 0..255 vira -128..127, centrado no zero).</li>
+    <li><b>DCT</b> (transformada discreta do cosseno) em cada bloco. Ela reescreve o bloco como uma soma de "padrões" do mais liso (frequência baixa) ao mais detalhado (frequência alta). Num bloco liso, quase tudo vai para o primeiro número, o <b>DC</b> (no exemplo da aula, -415), e o resto fica pequeno. A DCT <b>não perde nada</b> sozinha.</li>
+    <li><b>Quantização</b>: divide cada coeficiente por um número de uma tabela (a matriz de normalização) e arredonda. Os números da tabela são pequenos para baixas frequências e grandes para altas. Resultado: os detalhes finos viram <b>zero</b>. <b>Aqui é a perda.</b> A "qualidade" do JPEG muda essa tabela.</li>
+    <li><b>Zigue-zague</b>: lê os coeficientes do canto de baixa frequência para o de alta, juntando os zeros no final.</li>
+    <li><b>RLE + Huffman</b>: comprime as sequências de zeros e codifica tudo com poucos bits.</li>
+  </ol>
+  <pre>bloco 8x8 -> (-128) -> DCT -> / matriz e arredonda -> zigue-zague -> RLE + Huffman
+                                  ^ só aqui perde</pre>
+  <p>Por que o avô não percebe: o olho humano é pouco sensível a detalhes finos e a pequenas variações de cor (redundância <b>psicovisual</b>). Se comprimir demais, aparecem os "quadradinhos" de 8x8 (artefatos de bloco).</p>
+
+  <div class="guarde"><span class="rotulo">Guarde isto</span>
+    <p>DCT não perde; quantização perde. Alta frequência = detalhe fino = vai embora primeiro. Zigue-zague junta os zeros para o RLE.</p>
+  </div>
+</article>
+
+<article class="cap" data-titulo="Agora é vídeo: como o MPEG comprime" data-temas="mpeg2">
+  <p class="historia">A Ana gravou um vídeo de 1 minuto da festa. Vídeo é uma sequência de fotos, 30 por segundo. Sem compressão, isso é absurdo de grande. O MPEG é o truque que tornou DVD, TV digital e streaming possíveis.</p>
+
+  <h3>O tamanho do problema</h3>
+  <pre>1920 x 1080 pixels x 3 bytes x 30 quadros/s = 186.624.000 bytes/s  (~187 MB por segundo!)
+1280 x  720 x 3 x 30 = 82.944.000 bytes/s = 663,6 Mbit/s
+Um H.264 entrega esse 720p em ~4 Mbit/s  ->  C = 663,6 / 4 ~ 166 vezes menor</pre>
+
+  <h3>Truque 1: comprimir cada quadro (espacial)</h3>
+  <p>Igual ao JPEG: blocos, DCT, quantização, Huffman. Um quadro comprimido assim, sozinho, é um <b>quadro I</b> (intra).</p>
+
+  <h3>Truque 2: aproveitar que um quadro parece com o outro (temporal)</h3>
+  <p>Entre um quadro e o seguinte, quase tudo é igual: só a pessoa se mexeu um pouco. A <b>estimação de movimento</b> faz assim: corta o quadro em <b>macroblocos 16x16</b> e, para cada um, procura no quadro anterior o pedaço mais parecido. Em vez de mandar o bloco, manda um <b>vetor de movimento</b> ("o bloco veio de 3 pixels para a esquerda") e o <b>resíduo</b> (a pequena diferença).</p>
+
+  <h3>Tipos de quadro</h3>
+  <table>
+    <thead><tr><th>Quadro</th><th>Como é feito</th><th>Tamanho</th></tr></thead>
+    <tbody>
+      <tr><td><b>I</b> (intra)</td><td>Sozinho, como um JPEG. Ponto de partida do decodificador.</td><td>Maior</td></tr>
+      <tr><td><b>P</b> (predito)</td><td>A partir do I ou P anterior.</td><td>Médio</td></tr>
+      <tr><td><b>B</b> (bidirecional)</td><td>A partir de um quadro anterior <b>e</b> de um posterior.</td><td>Menor (maior compressão)</td></tr>
+    </tbody>
+  </table>
+  <p>O <b>GOP</b> (Group of Pictures) é o grupo que vai de um quadro I até o próximo: por exemplo I B B P B B P B B. Como o B precisa do quadro do futuro, a <b>ordem de envio</b> é diferente da <b>ordem de exibição</b>: manda-se I P B B... Por isso cada quadro tem dois carimbos de tempo: <b>DTS</b> (quando decodificar) e <b>PTS</b> (quando mostrar).</p>
+  <div class="guarde"><span class="rotulo">Guarde isto</span>
+    <p>O decodificador <b>só consegue começar num quadro I</b>. GOP longo = comprime mais, mas quem chega no meio espera mais para ver imagem. Isso foi exatamente o problema do exercício 5.</p>
+  </div>
+
+  <h3>Cor pela metade: 4:2:0</h3>
+  <p>Como o olho liga menos para a cor, guarda-se a cor com menos resolução. <b>4:4:4</b> = cor completa. <b>4:2:2</b> = cor pela metade na horizontal (perfil de estúdio). <b>4:2:0</b> = cor pela metade na horizontal e na vertical, um quarto da informação de cor (DVD, TV, streaming).</p>
+
+  <h3>Perfis, níveis e transporte</h3>
+  <ul>
+    <li><b>Perfil</b> = quais ferramentas pode usar (tipo de croma, quadros B, escalabilidade). <b>Nível</b> = limites de números (resolução, taxa de bits, quadros/s). Clássico: <b>MP@ML</b> (Main Profile @ Main Level), do DVD.</li>
+    <li><b>Program Stream (PS)</b>: pacotes grandes e variáveis, um programa, meio confiável: <b>DVD</b>.</li>
+    <li><b>Transport Stream (TS)</b>: pacotes fixos de <b>188 bytes</b>, cada um com um <b>PID</b> (número que diz se é vídeo, áudio ou tabela), vários programas, aguenta erros: <b>TV digital e streaming</b>. Tabelas PAT/PMT dizem quem é quem; PCR é o relógio.</li>
+    <li>TV digital: <b>DVB-T</b> (Europa), <b>ATSC</b> (EUA), <b>ISDB-Tb / SBTVD</b> (Brasil).</li>
+  </ul>
+</article>
+
+<article class="cap" data-titulo="Codecs modernos e contêineres" data-temas="mpeg4">
+  <p class="historia">A Ana vê que o arquivo do vídeo se chama "festa.mp4" e pergunta: "MP4 é o codec?". Não. Essa confusão cai muito na prova.</p>
+
+  <h3>Codec x contêiner</h3>
+  <ul>
+    <li><b>Codec</b> (codificador/decodificador) é o <b>algoritmo de compressão</b> de uma mídia. Vídeo: MPEG-2, H.264, HEVC, AV1. Áudio: MP3, AAC, Opus, G.711.</li>
+    <li><b>Contêiner</b> é a <b>caixa</b> que guarda uma ou mais faixas já comprimidas, com tempos e informações, para tocar tudo sincronizado: <b>MP4, MOV, MKV, MPEG-TS, WAV</b>.</li>
+  </ul>
+  <pre>festa.mp4 = caixa MP4 [ faixa de vídeo H.264 + faixa de áudio AAC ]
+No GStreamer: x264enc = codec | mp4mux, qtmux, mpegtsmux, wavenc = contêiner</pre>
+
+  <h3>A evolução</h3>
+  <table>
+    <thead><tr><th>Codec</th><th>Ano</th><th>O que trouxe</th></tr></thead>
+    <tbody>
+      <tr><td>MPEG-2</td><td>1990s</td><td>DVD e TV digital SD</td></tr>
+      <tr><td>MPEG-4 Parte 2</td><td>1999</td><td>Cena feita de <b>objetos</b> (fundo, pessoa, texto) codificados separados; BIFS (Parte 11) descreve a cena; interatividade</td></tr>
+      <tr><td><b>H.264 / AVC</b></td><td>2003</td><td>~metade da taxa do MPEG-2: blocos de tamanho variável, várias referências, predição intra, filtro de desblocagem, CABAC. Perfis Baseline, Main, High</td></tr>
+      <tr><td>HEVC / H.265</td><td>2013</td><td>~metade do H.264; blocos (CTU) até 64x64, bom para 4K</td></tr>
+      <tr><td>AV1</td><td>2018</td><td>Aberto, sem royalties (YouTube, Netflix)</td></tr>
+      <tr><td>VVC / H.266</td><td>2020</td><td>Mais uma geração de ganho</td></tr>
+    </tbody>
+  </table>
+  <p>Cada geração comprime mais e exige mais processamento.</p>
+</article>
+
+<article class="cap" data-titulo="A voz da Ana: o que é o som" data-temas="som">
+  <p class="historia">Domingo, hora da chamada. A Ana fala "oi, vô!". Antes de qualquer computador, essa voz é ar se mexendo. Vamos entender esse ar.</p>
+
+  <h3>O som é uma onda mecânica</h3>
+  <p>As cordas vocais vibram e empurram o ar, criando regiões de ar <b>comprimido</b> e <b>rarefeito</b> que viajam até o ouvido. As moléculas não viajam junto, só balançam no lugar (como a "ola" num estádio). É uma onda <b>mecânica</b> (precisa de um meio: ar, água, parede) e <b>longitudinal</b> (vibra na mesma direção em que anda). <b>No vácuo não há som.</b></p>
+
+  <h3>As três qualidades do som</h3>
+  <table>
+    <thead><tr><th>Percebemos</th><th>Grandeza física</th><th>Exemplo</th></tr></thead>
+    <tbody>
+      <tr><td><b>Altura</b> (grave/agudo)</td><td><b>Frequência</b> (Hz = vibrações por segundo)</td><td>Voz grossa = frequência baixa. Ouvimos de ~20 Hz a ~20 kHz</td></tr>
+      <tr><td><b>Intensidade</b> (forte/fraco)</td><td><b>Amplitude</b> (energia)</td><td>Gritar = amplitude grande</td></tr>
+      <tr><td><b>Timbre</b></td><td><b>Forma da onda</b> (harmônicos)</td><td>Violão e piano tocando a mesma nota soam diferentes</td></tr>
+    </tbody>
+  </table>
+  <pre>v = lambda x f      (velocidade = comprimento de onda x frequência)
+No ar v ~ 340 m/s.  f = 1700 Hz  ->  lambda = 340 / 1700 = 0,2 m</pre>
+
+  <h3>Decibel</h3>
+  <p>O ouvido escuta desde um sussurro até um avião, uma faixa de intensidades de <b>1 trilhão de vezes</b>. Para não usar números gigantes, usa-se uma escala logarítmica, o <b>decibel</b>:</p>
+  <pre>NIS = 10 x log10( I / I0 )    (intensidade; I0 = 10^-12 W/m^2 = limiar da audição)
+dB  = 20 x log10( A / Aref )  (amplitude ou pressão)
+
+I = 1000 x I0  ->  10 x log(1000) = 30 dB
+Dobrar a intensidade -> +3 dB.   Dobrar a amplitude -> +6 dB.
+0 dB = limiar da audição   ~120 dB = limiar da dor</pre>
+</article>
+
+<!-- Guia em capitulos, parte 2 (capitulos 10 em diante). -->
+
+<article class="cap" data-titulo="Do ar para o bit: áudio digital (PCM)" data-temas="audio">
+  <p class="historia">O microfone do notebook da Ana transforma o ar balançando numa <b>tensão elétrica</b> que sobe e desce igualzinho à onda. Mas o computador só entende números. O conversor analógico-digital faz três coisas, nesta ordem.</p>
+
+  <h3>1. Amostragem: medir de tempos em tempos</h3>
+  <p>O conversor <b>mede</b> a tensão várias vezes por segundo. Quantas? É a <b>taxa de amostragem</b> (fs). Telefone: 8000 vezes por segundo (8 kHz). CD: 44.100 (44,1 kHz). Vídeo: 48 kHz.</p>
+
+  <h3>2. Quantização: arredondar</h3>
+  <p>Cada medida é <b>arredondada</b> para o degrau mais próximo de uma escada com <b>2^b degraus</b> (b = bits por amostra). 8 bits = 256 degraus; 16 bits = 65.536. O arredondamento cria um pequeno erro, o <b>erro (ruído) de quantização</b>, que soa como chiado. Cada bit a mais melhora cerca de 6 dB:</p>
+  <pre>SNR = 6,02 x b + 1,76 dB      16 bits -> 98 dB     8 bits -> 50 dB</pre>
+
+  <h3>3. Codificação: escrever em binário</h3>
+  <p>Cada degrau vira um número binário de b bits. A sequência desses números é o <b>PCM</b> (Pulse Code Modulation), o áudio digital "cru", sem compressão.</p>
+
+  <h3>Nyquist e aliasing: a regra mais cobrada</h3>
+  <p><b>Teorema de Nyquist</b>: para representar corretamente um som com frequência máxima fmax, é preciso amostrar a <b>mais que o dobro</b>: <b>fs &gt; 2 x fmax</b>. Ouvimos até ~20 kHz, por isso o CD usa 44,1 kHz.</p>
+  <p>Se a regra não for respeitada, acontece o <b>aliasing</b>: o som agudo "se disfarça" de um som mais grave que não existia. É como a roda do carro que, no vídeo, parece girar para trás.</p>
+  <pre>Frequência que aparece = | f - k x fs |  (o k que deixa o resultado entre 0 e fs/2)
+
+Tom de 6 kHz amostrado a 8 kHz -> |6 - 8| = 2 kHz   (deveria usar fs &gt; 12 kHz)
+Tom de 7 kHz amostrado a 8 kHz -> |7 - 8| = 1 kHz</pre>
+  <p>Como evitar: <b>filtro passa-baixa antialiasing</b> antes do conversor (corta o que passa de fs/2) e fs adequada. Aumentar bits <b>não</b> resolve aliasing (bits mexem na amplitude, não na frequência).</p>
+
+  <h3>Quanto pesa o PCM</h3>
+  <pre>Taxa = fs x bits x canais
+CD:       44.100 x 16 x 2 = 1.411.200 bit/s = 1411,2 kbit/s
+Telefone:  8.000 x  8 x 1 =    64.000 bit/s = 64 kbit/s
+Tamanho = taxa x segundos / 8     1 min de CD = 10,6 MB</pre>
+
+  <h3>O arquivo WAV</h3>
+  <p>WAV é um <b>contêiner</b>: um <b>cabeçalho de 44 bytes</b> (RIFF/WAVE, bloco "fmt" com formato, canais, taxa, bits, e bloco "data" com o tamanho) seguido do PCM cru. Detalhe importante para a prática: o tamanho só é conhecido no fim. No GStreamer, o <code>wavenc</code> só escreve o cabeçalho certo quando recebe o sinal de fim, o <b>EOS</b>. Sem EOS, o WAV fica inválido.</p>
+
+  <h3>Comprimindo áudio</h3>
+  <ul>
+    <li><b>Sem perdas</b> (FLAC): idêntico, ~2:1.</li>
+    <li><b>Com perdas</b> (MP3, AAC): usa um <b>modelo psicoacústico</b>. Sons abaixo do limiar de audição ou "mascarados" por um som mais forte perto são jogados fora. MP3 a 128 kbit/s ~ 11 vezes menor que o CD.</li>
+    <li><b>G.711</b> (usado nos exercícios 3 e 4): 8 kHz, 8 bits, mono = 64 kbit/s, com escala logarítmica (<b>mu-law = PCMU</b> nos EUA/Japão, <b>A-law = PCMA</b> na Europa/Brasil), que dá mais precisão aos sons baixos. Quase sem atraso e sem esforço de CPU: perfeito para tempo real.</li>
+  </ul>
+  <div class="guarde"><span class="rotulo">Guarde isto</span>
+    <p>Amostragem (tempo) -> quantização (amplitude) -> codificação (bits). fs &gt; 2 fmax. Aliasing = |f - k fs|. Taxa PCM = fs x b x canais. WAV precisa de EOS.</p>
+  </div>
+</article>
+
+<article class="cap" data-titulo="A viagem pela rede: tipos de aplicação" data-temas="redes">
+  <p class="historia">A Ana usa a internet de três jeitos diferentes no mesmo dia: de manhã assiste uma série (Netflix), à tarde vê um jogo de futebol ao vivo e à noite liga para o avô. São três tipos de aplicação, com exigências bem diferentes.</p>
+
+  <table>
+    <thead><tr><th></th><th>1. Streaming armazenado</th><th>2. Streaming ao vivo</th><th>3. Tempo real interativo</th></tr></thead>
+    <tbody>
+      <tr><td>O que é</td><td>Conteúdo já gravado, sob demanda</td><td>Gerado agora, de um para muitos</td><td>Duas ou mais pessoas conversando</td></tr>
+      <tr><td>Exemplos</td><td>Netflix, YouTube, Spotify</td><td>Lives, futebol, IPTV</td><td>VoIP, Meet, WhatsApp vídeo, jogos online</td></tr>
+      <tr><td>Atraso tolerado</td><td>Alguns segundos no início</td><td>Alguns segundos atrás do evento</td><td><b>~150 ms</b> (acima de ~400 ms a conversa trava)</td></tr>
+      <tr><td>Buffer</td><td>Grande (segundos)</td><td>Médio</td><td>Pequeno (dezenas de ms)</td></tr>
+      <tr><td>Protocolos</td><td>HTTP + DASH/HLS sobre TCP, CDN</td><td>HLS/DASH de baixa latência, RTMP, MPEG-TS</td><td>RTP/RTCP sobre UDP, SIP, WebRTC</td></tr>
+      <tr><td>Nos exercícios</td><td></td><td>Vídeo MPEG-TS/UDP (ex. 5)</td><td>Áudio RTP (ex. 3 e 4)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Como a Netflix chega rápido: CDN e streaming adaptativo</h3>
+  <p>O <b>servidor de origem</b> guarda o filme original. Cópias ficam em servidores espalhados perto das pessoas: a <b>CDN</b>. O vídeo é codificado em <b>várias qualidades</b> e cortado em <b>pedaços de poucos segundos</b>. Um arquivo de índice (manifesto: MPD no DASH, m3u8 no HLS) lista tudo. O player mede a velocidade da internet e, a cada pedaço, escolhe a qualidade. Internet piorou? Cai para 480p em vez de travar. Isso é <b>streaming adaptativo</b>.</p>
+
+  <h3>O buffer de reprodução</h3>
+  <p>O player guarda alguns segundos de vídeo antes de começar a tocar. Se a rede falha um pouco, ele consome o estoque. Se o estoque acaba: "carregando..." (rebuffering). Buffer grande = mais seguro, mais atraso para começar.</p>
+
+  <h3>Protocolos e para que servem</h3>
+  <ul>
+    <li><b>HTTP + DASH/HLS</b>: streaming armazenado e ao vivo, sobre TCP.</li>
+    <li><b>RTP</b>: transporta a mídia em tempo real (sobre UDP). <b>RTCP</b>: relatórios de qualidade.</li>
+    <li><b>RTSP</b>: "controle remoto" do fluxo (PLAY, PAUSE), usado em câmeras IP.</li>
+    <li><b>SIP</b>: sinalização da chamada (ligar, tocar, atender, desligar).</li>
+    <li><b>WebRTC</b>: chamadas direto no navegador (junta RTP, criptografia e travessia de NAT).</li>
+  </ul>
+</article>
+
+<article class="cap" data-titulo="Os correios da internet: UDP, TCP e RTP" data-temas="udprtp">
+  <p class="historia">A voz da Ana foi cortada em pacotinhos de 20 ms. Agora eles precisam viajar 300 km. Existem dois "serviços de entrega" na internet, e escolher o errado estraga a chamada.</p>
+
+  <h3>TCP: o correio com aviso de recebimento</h3>
+  <p>O TCP abre uma conexão, numera tudo, <b>confirma cada entrega</b>, <b>reenvia o que se perdeu</b> e entrega <b>em ordem</b>. Ótimo para baixar arquivos e páginas. Péssimo para conversa: se um pacote se perde, os seguintes ficam <b>esperando</b> o reenvio (bloqueio na cabeça da fila), e a voz atrasa cada vez mais.</p>
+
+  <h3>UDP: o panfleto jogado por baixo da porta</h3>
+  <p>O UDP só coloca endereço (porta) e manda. <b>Sem conexão, sem confirmação, sem reenvio, sem ordem.</b> Cabeçalho de só <b>8 bytes</b>. Se um pacote se perde, azar, os outros seguem. Para voz isso é melhor: perder 20 ms de som quase não se percebe; atrasar a conversa toda, sim. O UDP também permite <b>multicast</b> (um para muitos).</p>
+
+  <h3>RTP: a etiqueta que falta no UDP</h3>
+  <p>O UDP não diz nada sobre a mídia. O <b>RTP</b> coloca um cabeçalho de <b>12 bytes</b> com as informações para o receptor tocar direito:</p>
+  <table>
+    <thead><tr><th>Campo</th><th>Para quê</th></tr></thead>
+    <tbody>
+      <tr><td><b>Número de sequência</b></td><td>+1 a cada pacote. Pulou um número? Perda. Veio fora de ordem? Reordena.</td></tr>
+      <tr><td><b>Timestamp</b></td><td>Em que instante a amostra foi gravada, no relógio da mídia (8000 por segundo no áudio, 90.000 no vídeo). Serve para tocar no ritmo certo e medir jitter.</td></tr>
+      <tr><td><b>Payload type</b></td><td>Qual codec: <b>0 = PCMU</b>, <b>8 = PCMA</b>, 96 a 127 = dinâmicos.</td></tr>
+      <tr><td><b>SSRC</b></td><td>Número que identifica a fonte (o microfone da Ana).</td></tr>
+      <tr><td><b>Marker</b></td><td>Marca um evento, como o último pacote de um quadro de vídeo.</td></tr>
+    </tbody>
+  </table>
+  <p>O RTP <b>não garante</b> entrega nem qualidade. Ele só dá ao receptor as informações para lidar com os problemas. O <b>RTCP</b> anda junto (porta RTP + 1) mandando relatórios: quanto se perdeu, quanto de jitter, relógio para sincronizar áudio com vídeo. Usa no máximo ~5% da banda.</p>
+
+  <h3>A conta que sempre cai: overhead</h3>
+  <pre>G.711 (8 kHz, 8 bits) com 20 ms por pacote:
+  payload      = 8000 x 0,020 = 160 bytes
+  cabeçalhos   = IP 20 + UDP 8 + RTP 12 = 40 bytes
+  pacotes/s    = 1 / 0,020 = 50
+  taxa na rede = (160 + 40) x 8 x 50 = 80.000 bit/s = 80 kbit/s  (o codec sozinho é 64)
+  timestamp avança 160 a cada pacote
+
+Com 30 ms: payload 240 B, (240+40) x 8 / 0,030 = 74,7 kbit/s
+  -> pacote maior: menos cabeçalho, mas mais atraso e cada perda apaga mais som</pre>
+</article>
+
+<article class="cap" data-titulo="Os perigos da estrada: latência, jitter e perda" data-temas="qos">
+  <p class="historia">No meio da chamada, a voz do avô começa a sair picotada e com atraso. A culpa é de três vilões da rede. E existe um herói: o jitter buffer.</p>
+
+  <h3>Vilão 1: latência</h3>
+  <p>É o tempo da boca da Ana até o ouvido do avô. Soma tudo: encher o pacote (20 ms), codificar, viajar (distância + filas nos roteadores), esperar no buffer, decodificar e tocar. Na conversa, até ~150 ms é natural.</p>
+
+  <h3>Vilão 2: jitter</h3>
+  <p>A Ana manda um pacote a cada 20 ms, certinho. Mas cada pacote pega um "trânsito" diferente na rede e eles chegam com intervalos de 5, 40, 15, 30 ms... Essa <b>variação do atraso</b> é o jitter. Se o avô tocasse cada pacote assim que chega, o som sairia aos solavancos.</p>
+
+  <h3>Vilão 3: perda</h3>
+  <p>Alguns pacotes simplesmente <b>não chegam</b> (fila cheia no roteador, Wi-Fi ruim). E para tempo real, um pacote que chega <b>depois da hora de tocar</b> também é perdido: chegou tarde, não serve mais.</p>
+
+  <h3>O herói: jitter buffer</h3>
+  <p>O receptor guarda os pacotes numa "sala de espera" por um tempo fixo (a <b>latência do buffer</b>, por exemplo 200 ms), <b>coloca em ordem</b> pelo número de sequência e só então solta, no ritmo certo dos timestamps. Assim, atrasos menores que 200 ms ficam invisíveis.</p>
+  <div class="guarde"><span class="rotulo">Guarde isto: o compromisso</span>
+    <p><b>Buffer grande</b>: aguenta mais jitter (menos pacotes atrasados), mas a conversa fica atrasada. <b>Buffer pequeno</b>: resposta rápida, mas o que atrasa além da margem é descartado e o som picota. <b>Nenhum buffer recupera um pacote que se perdeu de verdade.</b></p>
+  </div>
+  <p>No GStreamer o herói se chama <code>rtpjitterbuffer</code>, com a propriedade <code>latency</code> (ms). Ele conta: <code>num-pushed</code> (entregues), <code>num-lost</code> (faltaram), <code>num-late</code> (chegaram tarde demais), <code>avg-jitter</code>.</p>
+
+  <h3>E contra a perda?</h3>
+  <ul>
+    <li><b>PLC</b> (ocultação): o receptor repete ou "inventa" o pedacinho que faltou.</li>
+    <li><b>FEC</b> (correção antecipada): o emissor manda informação extra para reconstruir o que se perder, sem pedir de novo. Gasta mais banda.</li>
+    <li><b>Intercalação</b>: espalha amostras vizinhas em pacotes diferentes; uma perda vira várias falhas minúsculas.</li>
+    <li><b>NACK</b> (pedir de novo): só quando há tempo, como em vídeo com buffer maior.</li>
+    <li>Pacotes pequenos (20 ms): cada perda apaga menos som.</li>
+  </ul>
+</article>
+
+<article class="cap" data-titulo="A fábrica: como o GStreamer funciona" data-temas="gstcli">
+  <p class="historia">O irmão da Ana resolve fazer o próprio programa de chamada. Ele descobre o <b>GStreamer</b>, uma biblioteca que funciona como uma <b>linha de montagem de fábrica</b>: cada máquina faz uma tarefa e passa a peça para a próxima.</p>
+
+  <h3>As peças</h3>
+  <ul>
+    <li><b>Elemento</b>: uma máquina da fábrica. Tem uma tarefa só: gerar som (<code>audiotestsrc</code>), converter (<code>audioconvert</code>), comprimir (<code>mulawenc</code>), mandar pela rede (<code>udpsink</code>), tocar (<code>autoaudiosink</code>).</li>
+    <li><b>Pipeline</b>: a linha de montagem inteira, com os elementos ligados em ordem.</li>
+    <li><b>Pads</b>: as "portas" de cada máquina. <b>src</b> = saída, <b>sink</b> = entrada. Ligar elementos = ligar o src de um no sink do próximo.</li>
+    <li><b>Buffers</b>: as "peças" que andam na esteira (pedaços de áudio ou quadros de vídeo, com timestamp).</li>
+    <li><b>Caps</b>: a "etiqueta" que diz o formato que passa por um pad, como <code>audio/x-raw,rate=8000,channels=1</code>. Os elementos vizinhos <b>negociam</b> um formato que os dois aceitem.</li>
+    <li><b>Propriedades</b>: os "botões" de cada máquina: <code>freq=440</code>, <code>port=5004</code>.</li>
+    <li><b>Bus</b>: o "alto-falante" da fábrica: avisa o programa de erros, de fim (EOS), de mudança de estado.</li>
+  </ul>
+  <pre>audiotestsrc ! audioconvert ! audioresample ! audio/x-raw,rate=8000,channels=1 ! mulawenc ! rtppcmupay ! udpsink
+   fonte         conversão      conversão       caps (etiqueta)                 codifica   empacota RTP  envia</pre>
+
+  <h3>Tipos de elemento</h3>
+  <p><b>Fontes</b> (só saída: *src), <b>filtros/conversores</b> (entrada e saída), <b>codificadores/decodificadores</b> (enc/dec), <b>muxers/demuxers</b> (juntam ou separam faixas num contêiner), <b>payloaders/depayloaders</b> (pay/depay: põem e tiram o cabeçalho RTP), <b>sinks</b> (só entrada: tocam, mostram, gravam, enviam).</p>
+
+  <h3>Estados</h3>
+  <pre>NULL  ->  READY  ->  PAUSED  ->  PLAYING
+nada     recursos   dados param    relógio
+alocado  prontos    no sink        corre</pre>
+
+  <h3>Testando sem programar: gst-launch-1.0</h3>
+  <pre>gst-launch-1.0 videotestsrc ! videoconvert ! autovideosink        (mostra vídeo de teste)
+gst-launch-1.0 audiotestsrc freq=440 ! audioconvert ! autoaudiosink (toca um tom)
+gst-inspect-1.0 videotestsrc                                       (mostra propriedades e caps)
+gst-device-monitor-1.0 Video                                       (lista câmeras)</pre>
+  <p>Regras: <code>!</code> liga elementos; <code>elemento propriedade=valor</code>; <code>name=x</code> dá nome; <code>-e</code> faz o Ctrl+C mandar EOS.</p>
+
+  <h3>Três detalhes que caem muito</h3>
+  <ol>
+    <li><b>Caps não convertem nada.</b> <code>video/x-raw,width=320</code> só <b>exige</b> esse formato. Quem converte é <code>videoscale</code> (tamanho), <code>videorate</code> (FPS), <code>videoconvert</code> (formato de cor), <code>audioconvert</code>/<code>audioresample</code> (áudio).</li>
+    <li><b>tee + queue.</b> O <code>tee</code> copia o fluxo para vários ramos. Cada ramo precisa começar com <code>queue</code>, que cria uma nova thread; sem isso um ramo trava o outro.
+      <pre>... ! tee name=t   t. ! queue ! ramo1   t. ! queue ! ramo2</pre></li>
+    <li><b>Pads dinâmicos.</b> O <code>decodebin</code> e o <code>tsdemux</code> só criam o pad de saída depois de descobrir o que há no arquivo/fluxo (pad <b>sometimes</b>). Em C, liga-se no sinal <code>pad-added</code>. Os pads do <code>tee</code> e dos muxers são <b>request</b> (criados quando pedidos). Os comuns são <b>always</b>.</li>
+  </ol>
+</article>
+
+<article class="cap" data-titulo="Escrevendo o programa em C" data-temas="gstc">
+  <p class="historia">O comando no terminal funciona. Agora o irmão da Ana precisa colocar isso num programa em C, porque o professor quer validar a porta, imprimir estatísticas e encerrar sozinho. A boa notícia: o esqueleto é sempre o mesmo.</p>
+
+  <h3>Os 6 passos de todo programa</h3>
+  <pre>#include &lt;gst/gst.h&gt;
+
+int main(int argc, char *argv[])
+{
+    gst_init(&amp;argc, &amp;argv);                                  /* 1. ligar o GStreamer */
+
+    GError *erro = NULL;                                      /* 2. montar a pipeline */
+    GstElement *pipeline = gst_parse_launch(
+        "audiotestsrc ! audioconvert ! autoaudiosink", &amp;erro);
+    if (erro) { g_printerr("%s\n", erro-&gt;message); return 1; }
+
+    gst_element_set_state(pipeline, GST_STATE_PLAYING);      /* 3. dar play */
+
+    GstBus *bus = gst_element_get_bus(pipeline);              /* 4. esperar erro ou fim */
+    GstMessage *msg = gst_bus_timed_pop_filtered(bus, 5 * GST_SECOND,
+                          (GstMessageType)(GST_MESSAGE_ERROR | GST_MESSAGE_EOS));
+    if (msg) gst_message_unref(msg);
+
+    gst_element_set_state(pipeline, GST_STATE_NULL);          /* 5. parar */
+    gst_object_unref(bus);                                    /* 6. liberar */
+    gst_object_unref(pipeline);
+    return 0;
+}</pre>
+  <p>O texto dentro do <code>gst_parse_launch</code> é <b>o mesmo do gst-launch-1.0</b>. Por isso a estratégia é: testar no terminal, depois colar no C. O repositório tem um <b>modelo pronto</b> que já faz tudo isso e mais: <code>modelos/modelo_base.c</code> (veja o último capítulo).</p>
+
+  <h3>Mexendo nos elementos pelo C</h3>
+  <pre>GstElement *jitter = gst_bin_get_by_name(GST_BIN(pipeline), "jitter");  /* name=jitter */
+g_object_set(jitter, "latency", (guint)200, "do-lost", TRUE, NULL);       /* NULL no fim! */
+gst_object_unref(jitter);</pre>
+  <p>Cuidado com os <b>tipos</b>: <code>timeout</code> do udpsrc é guint64 em nanossegundos, escreva <code>(guint64)(3 * GST_SECOND)</code>. Opções em texto (como <code>tune=zerolatency</code>) usam <code>gst_util_set_object_arg(G_OBJECT(enc), "tune", "zerolatency")</code>.</p>
+
+  <h3>Outras ferramentas</h3>
+  <ul>
+    <li><b>Encerrar gravando direito</b>: <code>gst_element_send_event(pipeline, gst_event_new_eos())</code>, esperar o EOS no bus e só então NULL. Senão WAV/MP4 ficam corrompidos.</li>
+    <li><b>Pad probe</b>: uma função chamada cada vez que um buffer passa por um pad. Serve para medir "quando chegou o 1o pacote", contar quadros por segundo. Retorna OK (continua), REMOVE (só uma vez) ou DROP (descarta).</li>
+    <li><b>GMainLoop</b>: em vez de ficar esperando parado, o programa registra funções que são chamadas quando algo acontece: <code>gst_bus_add_watch</code> (mensagem no bus), <code>g_timeout_add_seconds</code> (a cada N segundos). É o jeito de imprimir estatísticas a cada segundo e de fazer interface gráfica.</li>
+    <li><b>GTK</b>: a janela tem sua própria thread principal. Nada de <code>while</code>/<code>sleep</code> nos botões; probes atualizam a tela por <code>g_idle_add</code>.</li>
+  </ul>
+</article>
+
+<article class="cap" data-titulo="Os exercícios 1 e 2 contados como história" data-temas="exercicios gstcli">
+  <h3>Exercício 1: a primeira linha de montagem de vídeo</h3>
+  <p class="historia">O primeiro desafio foi mostrar um vídeo e, ao mesmo tempo, uma versão menor, em tons de cinza e com menos quadros por segundo.</p>
+  <pre>uridecodebin -> videoconvert -> tee
+                                 +-> queue -> videoconvert -> autovideosink          (original)
+                                 +-> queue -> videoconvert -> videoscale -> videorate
+                                      -> video/x-raw,format=GRAY8,width=320,height=180,framerate=10/1
+                                      -> videoconvert -> autovideosink               (cinza pequeno)</pre>
+  <p>O que se aprende: o <code>uridecodebin</code> tem pad dinâmico (<code>pad-added</code>); o <code>tee</code> com <code>queue</code>; caps não convertem, quem converte são <code>videoscale</code>/<code>videorate</code>/<code>videoconvert</code>; e uma probe pode contar quadros e calcular o FPS pelos timestamps (PTS).</p>
+
+  <h3>Exercício 2: digitalizar som e converter vídeo</h3>
+  <p class="historia">Depois veio o áudio: gravar um tom em WAV com diferentes números de bits e taxas, e converter um vídeo para MOV.</p>
+  <pre>audiotestsrc -> audioconvert -> audio/x-raw,format=S16LE,rate=44100,channels=1 -> wavenc -> filesink
+
+filesrc -> decodebin -+-> videoconvert -> x264enc -> h264parse -> queue -+
+                      +-> audioconvert -> audioresample -> PCM -> queue -+-> qtmux -> filesink (MOV)</pre>
+  <p>O que se aprende: os formatos U8, S16LE, S24LE, S32LE (bits por amostra); a taxa e o tamanho do arquivo (fs x bits x canais); o <code>audioconvert</code> é necessário porque a fonte não produz todos os formatos; o <code>qtmux</code> tem pads <b>request</b> (<code>video_%u</code>, <code>audio_%u</code>); codec (x264) x contêiner (MOV); e o arquivo só fica válido com EOS. Cuidado: <code>dec. ! queue</code> logo após o decodebin pode mandar vídeo para o ramo de áudio; o primeiro elemento depois de <code>dec.</code> deve ser <code>videoconvert</code> ou <code>audioconvert</code>.</p>
+</article>
+
+<article class="cap" data-titulo="Exercício 3: a primeira chamada (áudio RTP)" data-temas="ex3 udprtp">
+  <p class="historia">Hora de fazer a voz viajar. Primeiro na mesma máquina, de um terminal para o outro, com um tom de 440 Hz no lugar da voz.</p>
+  <pre>TRANSMISSOR
+audiotestsrc is-live=true (440 Hz)
+ -> audioconvert -> audioresample -> audio/x-raw,rate=8000,channels=1   (G.711 exige 8 kHz mono)
+ -> mulawenc                    (comprime para 8 bits mu-law: 64 kbit/s)
+ -> rtppcmupay                  (cabeçalho RTP: sequência, timestamp, payload 0)
+ -> udpsink host=127.0.0.1 port=5004
+
+RECEPTOR
+udpsrc port=5004 caps="application/x-rtp,media=audio,clock-rate=8000,encoding-name=PCMU,payload=0"
+ -> rtpjitterbuffer latency=200 (reordena e espera)
+ -> rtppcmudepay -> mulawdec -> audioconvert -> audioresample -> autoaudiosink</pre>
+  <div class="guarde"><span class="rotulo">A pergunta clássica</span>
+    <p><b>Por que o udpsrc precisa de caps?</b> Porque o UDP entrega só bytes, sem dizer o que são. Sem as caps, o jitter buffer não sabe o clock-rate (para entender os timestamps) e o depayloader não sabe o codec. A pipeline não negocia e não sai som.</p>
+  </div>
+  <p>Resultado: na mesma máquina, com buffer de 50 e 200 ms, <b>zero perdas e zero atrasados</b>. Sem jitter na rede, o buffer não tem o que absorver: só acrescenta atraso. Detalhe: cada pacote tinha 1024 amostras = <b>128 ms</b> de som (o tamanho padrão do bloco do audiotestsrc), cerca de 8 pacotes por segundo.</p>
+</article>
+
+<article class="cap" data-titulo="Exercício 4: entre dois computadores e uma rede ruim" data-temas="ex4 qos">
+  <p class="historia">Agora a voz tem que sair de um computador e chegar em outro. E, para entender o jitter buffer de verdade, o irmão da Ana estraga a rede de propósito.</p>
+
+  <h3>O que mudou em relação ao exercício 3</h3>
+  <ul>
+    <li><b>IP de destino</b> vindo de argumento ou de arquivo de configuração, <b>validado</b> (<code>g_hostname_is_ip_address</code>); porta 1 a 65535.</li>
+    <li><b>20 ms por pacote</b> com <code>rtppcmupay max-ptime=20000000</code> (antes 128 ms): padrão de VoIP, perda menos audível.</li>
+    <li><b>Estatísticas a cada segundo</b> (GMainLoop + <code>g_timeout_add_seconds</code>) lendo a propriedade <code>stats</code> do jitter buffer.</li>
+    <li><b><code>udpsrc timeout</code></b>: se passar 3 s sem pacote, chega no bus a mensagem <code>GstUDPSrcTimeout</code> ("nada chegando: confira IP, porta, firewall").</li>
+    <li>Fontes: seno, bipe (bom para perceber atraso), microfone.</li>
+    <li>Na rede real: descobrir o IP do receptor (<code>ipconfig</code>), liberar a porta UDP no firewall. O Wi-Fi da faculdade bloqueia aparelhos de se falarem (isolamento de clientes); a solução foi o <b>hotspot do celular</b>.</li>
+  </ul>
+
+  <h3>O experimento com a rede estragada (netsim)</h3>
+  <p>O elemento <code>netsim</code> foi colocado antes do <code>udpsink</code>: atrasa 30% dos pacotes de 0 a 120 ms e descarta 1%.</p>
+  <table>
+    <thead><tr><th>Situação</th><th>Buffer</th><th>Perda</th><th>Atrasados (num-late)</th><th>Latência</th></tr></thead>
+    <tbody>
+      <tr><td>Rede local perfeita</td><td>50 ms</td><td>0%</td><td>0</td><td>~70 ms</td></tr>
+      <tr><td>Rede local perfeita</td><td>500 ms</td><td>0%</td><td>0</td><td>~520 ms</td></tr>
+      <tr><td>Com netsim</td><td>50 ms</td><td><b>26,8%</b></td><td><b>263</b></td><td>~70 ms</td></tr>
+      <tr><td>Com netsim</td><td>500 ms</td><td><b>1,4%</b></td><td><b>0</b></td><td>~520 ms</td></tr>
+    </tbody>
+  </table>
+  <p><b>Interpretação</b>: com 50 ms, todo pacote atrasado mais de 50 ms chegava tarde e era jogado fora: 1 em cada 4, som picotado. Com 500 ms, todo atraso de até 120 ms cabia na espera: nenhum atrasado. A perda <b>não zerou</b> porque o netsim descarta 1% de verdade, e buffer nenhum ressuscita pacote perdido. O preço: meio segundo de atraso.</p>
+  <div class="naprova"><span class="rotulo">Na prova</span>
+    <p>"Qual buffer você usaria?" Para <b>voz</b>: algo perto do atraso máximo da rede, ~120 a 150 ms (500 ms atrapalha a conversa). Para uma <b>transmissão ao vivo</b> (jogo): 500 ms ou mais, ninguém percebe e não picota.</p>
+  </div>
+</article>
+
+<article class="cap" data-titulo="Exercício 5: o vídeo que demorava a aparecer" data-temas="ex5 mpeg2">
+  <p class="historia">Por fim, vídeo pela rede. Funcionava... mas quando o avô abria o programa depois do transmissor já estar rodando, ele ficava <b>7 segundos olhando uma tela preta</b>, mesmo com os pacotes chegando. Hora de bancar o detetive.</p>
+  <pre>TRANSMISSOR
+videotestsrc is-live=true -> video/x-raw,width=640,height=360,framerate=25/1 -> videoconvert
+ -> x264enc tune=zerolatency key-int-max=25 -> h264parse config-interval=-1
+ -> mpegtsmux alignment=7 -> udpsink host=IP port=5000 sync=false
+
+RECEPTOR (ou VLC em udp://@:5000)
+udpsrc port=5000 caps="video/mpegts,systemstream=true,packetsize=188"
+ -> tsdemux latency=200 -> queue -> h264parse -> avdec_h264 -> videoconvert -> autovideosink</pre>
+
+  <h3>A investigação</h3>
+  <p>Duas <b>pad probes</b> no receptor: uma no <code>udpsrc</code> (chegou o 1o pacote? a rede funciona) e outra depois do decodificador (saiu o 1o quadro? há imagem). Os pacotes chegavam na hora; o quadro só ~7 s depois. O FPS, quando aparecia, era normal (25) e a CPU baixa. Então não era "falta de fluidez": era <b>ausência de vídeo</b> + <b>atraso</b>.</p>
+  <p><b>O culpado</b>: o x264, por padrão, só gera um quadro-chave (IDR) a cada <b>250 quadros = 10 s</b>. O decodificador só consegue começar num quadro I (capítulo do MPEG!). Quem entrava no meio esperava o próximo.</p>
+
+  <h3>Os ajustes e os números</h3>
+  <table>
+    <thead><tr><th>Ajuste</th><th>O que faz</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td><code>key-int-max=25</code></td><td>um quadro-chave por segundo</td><td>1o quadro: <b>7,03 s -> 1,09 s</b></td></tr>
+      <tr><td><code>h264parse config-interval=-1</code></td><td>repete SPS/PPS (os "parâmetros" do H.264) a cada quadro-chave</td><td>quem entra no meio consegue decodificar</td></tr>
+      <tr><td><code>tune=zerolatency</code></td><td>o codificador não segura quadros para pensar</td><td>atraso do codificador <b>439 ms -> ~2 ms</b></td></tr>
+      <tr><td><code>tsdemux latency=200</code></td><td>o receptor espera menos (padrão 700 ms)</td><td>latência <b>~755 -> ~258 ms</b></td></tr>
+      <tr><td><code>alignment=7</code></td><td>7 pacotes TS (7 x 188 = 1316 B) por datagrama</td><td>cabe no MTU de 1500, sem fragmentar</td></tr>
+      <tr><td><code>sync=false</code></td><td>envia assim que fica pronto</td><td>menos atraso no envio</td></tr>
+    </tbody>
+  </table>
+
+  <h3>A Parte 2: interfaces gráficas (GTK)</h3>
+  <p>Servidor e cliente com janelas: campos de IP, porta, resolução, bitrate; botões Iniciar e Interromper; indicador de estado. Lições: <b>validar antes</b> de criar a pipeline; nada que bloqueie nos botões (bus watch e timers no loop do GTK); probes atualizam a tela com <code>g_idle_add</code>; vídeo dentro da janela com <code>gtk4paintablesink</code> (GTK 4) ou <code>gtksink</code> (GTK 3); ao fechar, pipeline em NULL e liberar tudo. E a frase que resume: <b>"PLAYING não significa vídeo na tela"</b>; por isso o cliente mostra "aguardando pacotes", "recebendo sem vídeo", "reproduzindo N fps".</p>
+</article>
+
+<article class="cap" data-titulo="O dia da prova: como fazer a parte prática" data-temas="gstcli gstc ex3 ex4 ex5">
+  <p class="historia">Chegou o dia. O professor entrega o enunciado: "adapte e integre as funcionalidades das aulas". Pode consultar o GitHub, não pode usar IA. Respira: você tem um roteiro e um programa pronto.</p>
+
+  <h3>O roteiro</h3>
+  <ol>
+    <li><b>Leia e sublinhe</b>: de onde vem a mídia (tom, microfone, arquivo, câmera)? Para onde vai (som, janela, arquivo, rede)? Qual formato (PCMU, PCMA, H.264, WAV)? Quais argumentos (IP, porta, segundos)?</li>
+    <li><b>Desenhe a linha de montagem</b> no papel: fonte -> conversão -> codificador -> empacotador -> saída. Se tem dois destinos, é um <code>tee</code> com <code>queue</code> em cada ramo.</li>
+    <li><b>Ache a receita</b> no arquivo <code>RECEITAS-PRATICA.md</code> do repositório (seção 1 tem a tabela "se pedirem X, use Y").</li>
+    <li><b>Teste no terminal</b> com <code>gst-launch-1.0</code>. Funcionou? Ótimo, a parte difícil acabou.</li>
+    <li><b>Copie o modelo</b>: <code>copy modelos\modelo_base.c prova\prova.c</code>.</li>
+    <li><b>Cole a pipeline</b> no <code>#define</code> certo, trocando IP por <code>%s</code>, porta por <code>%d</code> e <code>"</code> internas por <code>\"</code>.</li>
+    <li><b>Compile</b>: <code>powershell -ExecutionPolicy Bypass -File scripts/compilar-simples.ps1 prova/prova.c</code>.</li>
+    <li><b>Rode</b>: receptor primeiro, transmissor depois.</li>
+    <li><b>Comente o código</b> explicando cada elemento com as palavras deste guia. O professor avalia o entendimento.</li>
+  </ol>
+
+  <h3>O modelo pronto faz sozinho</h3>
+  <ul>
+    <li>três modos: <code>transmissor IP PORTA SEGUNDOS</code>, <code>receptor PORTA LATENCIA SEGUNDOS</code>, <code>local SEGUNDOS ARQUIVO</code>;</li>
+    <li>validação de IP, porta e números;</li>
+    <li>erro de montagem e erros do bus mostrados na tela;</li>
+    <li>estatísticas do jitter buffer a cada segundo (se ele se chamar <code>jitter</code>);</li>
+    <li>EOS no fim (WAV/MP4 válidos), NULL e liberação de memória;</li>
+    <li>funções prontas para medir o 1o pacote e contar quadros por segundo.</li>
+  </ul>
+
+  <h3>Exemplo completo: "transmita PCMA e grave em WAV ao mesmo tempo"</h3>
+  <p>No <code>prova.c</code>, troque só os dois textos:</p>
+  <pre>#define PIPELINE_TRANSMISSOR                                                         \
+    "audiotestsrc is-live=true wave=sine freq=440 ! audioconvert ! audioresample "   \
+    "! audio/x-raw,format=S16LE,rate=8000,channels=1 ! tee name=t "                  \
+    "t. ! queue ! alawenc ! rtppcmapay max-ptime=20000000 ! udpsink host=%s port=%d " \
+    "t. ! queue ! wavenc ! filesink location=gravacao.wav"
+
+#define PIPELINE_RECEPTOR                                                                 \
+    "udpsrc port=%d caps=\"application/x-rtp,media=(string)audio,clock-rate=(int)8000,"   \
+    "encoding-name=(string)PCMA,payload=(int)8\" "                                        \
+    "! rtpjitterbuffer name=jitter latency=%d do-lost=true ! rtppcmadepay ! alawdec "     \
+    "! audioconvert ! audioresample ! autoaudiosink"</pre>
+  <pre>.\prova\build\prova.exe receptor 5004 200 20
+.\prova\build\prova.exe transmissor 127.0.0.1 5004 15</pre>
+
+  <h3>E na parte teórica (discursivas)</h3>
+  <p>Para cada pergunta "explique como funciona X", use a fórmula: <b>(1) o que é</b> (definição em uma frase), <b>(2) como funciona</b> (os passos, na ordem), <b>(3) por que é assim</b> (qual problema resolve), <b>(4) exemplo ou número</b> (de preferência dos exercícios: 26,8% x 1,4%, 7 s x 1 s, 439 ms x 2 ms, 80 kbit/s). Treine com as discursivas do <b>Simulado</b>: escreva antes de ver a resposta-modelo.</p>
+</article>
+
+    </div>
+    <div class="botoes guia-nav">
+      <button type="button" class="btn" id="btnCapAnt">Capítulo anterior</button>
+      <button type="button" class="btn pri" id="btnCapProx">Próximo capítulo</button>
+    </div>
+  </section>
+
+  <div id="abaSimulado" class="wrap" hidden>
   <!-- Tela inicial -->
   <section id="inicio" class="wrap" style="gap:1.25rem">
     <div id="retomar" class="aviso" hidden>
@@ -256,6 +988,7 @@ p.aviso { display: block; }
       <div class="botoes" id="rodape"></div>
     </div>
   </section>
+  </div>
 </div>
 
 <script>
@@ -1842,5 +2575,100 @@ $("btnEntregar").addEventListener("click", pedirEntrega);
 $("btnConfirmar").addEventListener("click", () => entregar(false));
 $("btnVoltar").addEventListener("click", () => { $("confirma").hidden = true; });
 
+/* ---------- Guia em capítulos ---------- */
+const CHAVE_GUIA = "simulado-sm-guia-v1";
+const CAPS = [...document.querySelectorAll("#capitulos .cap")];
+let capAtual = 0;
+
+function prepararGuia() {
+  $("totalCaps").textContent = CAPS.length;
+  CAPS.forEach((c, i) => {
+    const titulo = c.dataset.titulo || "";
+    c.id = "capitulo-" + (i + 1);
+    const cab = el("header", "cap-cab");
+    cab.appendChild(el("span", "eyebrow")).textContent = "Capítulo " + (i + 1) + " de " + CAPS.length;
+    cab.appendChild(el("h2")).textContent = titulo;
+    c.prepend(cab);
+    c.querySelectorAll("table").forEach(tb => { const d = el("div", "tabela"); tb.before(d); d.appendChild(tb); });
+    const temas = (c.dataset.temas || "").split(/\s+/).filter(k => NOME_TEMA[k]);
+    const n = Q.filter(x => temas.includes(x.t)).length;
+    if (n) {
+      const tr = el("div", "treinar");
+      tr.appendChild(el("p")).innerHTML = "<b>Terminou o capítulo?</b> Treine agora em modo estudo (cada resposta é corrigida na hora). Conteúdos: " + temas.map(k => NOME_TEMA[k]).join(", ") + " (" + n + " questões no banco).";
+      const b = el("button", "btn pri"); b.type = "button"; b.textContent = "Treinar este conteúdo no simulado";
+      b.addEventListener("click", () => treinar(temas));
+      tr.appendChild(b);
+      c.appendChild(tr);
+    }
+    c.hidden = true;
+    $("selCap").add(new Option((i + 1) + ". " + titulo, String(i)));
+    const li = el("li"), a = el("a");
+    a.href = "#cap-" + (i + 1); a.textContent = titulo;
+    li.appendChild(a); $("sumario").appendChild(li);
+  });
+  const salvo = Number(ler(CHAVE_GUIA));
+  if (Number.isInteger(salvo) && salvo >= 0 && salvo < CAPS.length) capAtual = salvo;
+}
+
+function mostrarCap(i) {
+  capAtual = Math.max(0, Math.min(CAPS.length - 1, i));
+  CAPS.forEach((c, j) => { c.hidden = j !== capAtual; });
+  $("selCap").value = String(capAtual);
+  $("capPos").textContent = "Capítulo " + (capAtual + 1) + " de " + CAPS.length;
+  $("capBar").style.width = ((capAtual + 1) / CAPS.length * 100) + "%";
+  $("btnCapAnt").disabled = capAtual === 0;
+  $("btnCapProx").textContent = capAtual === CAPS.length - 1 ? "Fim do guia: ir para o simulado" : "Próximo: " + CAPS[capAtual + 1].dataset.titulo;
+  $("sumario").querySelectorAll("a").forEach((a, j) => { if (j === capAtual) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  gravar(CHAVE_GUIA, capAtual);
+}
+
+function mostrarAba(nome) {
+  const guia = nome === "guia";
+  $("abaGuia").hidden = !guia;
+  $("abaSimulado").hidden = guia;
+  if (guia) { $("tabGuia").setAttribute("aria-current", "page"); $("tabSimulado").removeAttribute("aria-current"); }
+  else { $("tabSimulado").setAttribute("aria-current", "page"); $("tabGuia").removeAttribute("aria-current"); }
+}
+
+function topoDe(id) { const y = $(id).getBoundingClientRect().top + window.scrollY - 12; window.scrollTo({ top: Math.max(0, y) }); }
+
+function rota() {
+  const h = location.hash.slice(1);
+  const m = /^cap-(\d+)$/.exec(h);
+  if (h === "simulado") { mostrarAba("simulado"); return; }
+  mostrarAba("guia");
+  if (m) { mostrarCap(Number(m[1]) - 1); topoDe("abaGuia"); }
+  else mostrarCap(capAtual);
+}
+
+function irCap(i) { location.hash = "#cap-" + (i + 1); }
+
+/* Treinar o conteúdo do capítulo: começa direto em modo estudo, a menos que haja prova em andamento. */
+function treinar(temas) {
+  location.hash = "#simulado";
+  mostrarAba("simulado");
+  const salvo = ler(CHAVE) || S;
+  if (salvo && salvo.ids && !salvo.done) {
+    if (!$("prova").hidden) voltarInicio();
+    TEMAS.forEach(([k]) => { $("tema-" + k).checked = temas.includes(k); });
+    $("modoEstudo").checked = true;
+    $("modoEstudo").dispatchEvent(new Event("change"));
+    $("selQtd").value = "10";
+    $("erroInicio").textContent = "Os conteúdos do capítulo já estão marcados abaixo. Como você tem uma prova em andamento, escolha: \"Continuar\" volta para ela; \"Começar a estudar\" treina o capítulo e substitui a prova em andamento.";
+    $("erroInicio").hidden = false;
+    topoDe("abaSimulado");
+    return;
+  }
+  const ids = sortear(temas, 10, "todas");
+  if (ids.length) iniciar(ids, "estudo", 0, "partes");
+}
+
+$("selCap").addEventListener("change", e => irCap(Number(e.target.value)));
+$("btnCapAnt").addEventListener("click", () => { if (capAtual > 0) irCap(capAtual - 1); });
+$("btnCapProx").addEventListener("click", () => { if (capAtual < CAPS.length - 1) irCap(capAtual + 1); else location.hash = "#simulado"; });
+window.addEventListener("hashchange", rota);
+
 montarInicio();
+prepararGuia();
+rota();
 </script>

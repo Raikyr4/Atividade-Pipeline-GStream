@@ -1,8 +1,8 @@
-<title>Simulado Sistemas Multimídia</title>
+<title>Guia e Simulado Multimídia</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Serif+4:ital,wght@0,400;1,400;1,600&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: uma folha de prova em coluna única (~46rem), barra fixa com cronômetro, seções por conteúdo como "Partes" de uma prova impressa. */
 :root {
@@ -164,21 +164,89 @@ p.aviso { display: block; }
 .tema .barra-t { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--bad-soft); overflow: hidden; }
 .tema .barra-t i { display: block; height: 100%; background: var(--ok); }
 .tema .pct { text-align: right; font-family: var(--font-mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+/* Abas Guia / Simulado */
+.abas { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--rule); }
+.aba { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--muted); text-decoration: none; padding: 0.6rem 0.9rem 0.5rem; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.aba:hover { color: var(--ink); }
+.aba[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.aba:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Guia em capítulos */
+.guia-topo .linha-ctl { justify-content: space-between; align-items: end; }
+.guia-topo select { width: 100%; }
+.sumario { margin: 0; padding-left: 1.6rem; columns: 2 16rem; column-gap: 1.5rem; font-size: 0.95rem; }
+.sumario li { break-inside: avoid; padding-block: 0.1rem; }
+.sumario a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.sumario a:hover, .sumario a[aria-current="true"] { color: var(--accent); text-decoration-color: currentColor; }
+details > summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+details[open] > summary { margin-bottom: 0.6rem; }
+.cap { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 1.4rem 1.25rem; display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+.cap-cab { display: flex; flex-direction: column; gap: 0.35rem; padding-bottom: 0.9rem; border-bottom: 2px solid var(--ink); }
+.cap-cab h2 { font-size: clamp(1.4rem, 4vw, 1.75rem); font-weight: 800; }
+.cap h3 { font-size: 1.1rem; margin-top: 0.7rem; }
+.cap ul, .cap ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.cap li > pre { margin-top: 0.4rem; }
+.historia { font-family: "Source Serif 4", Georgia, serif; font-style: italic; font-size: 1.12rem; line-height: 1.6; color: var(--ink); }
+.historia b { font-weight: 600; }
+.tabela { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; }
+.cap table { width: 100%; border-collapse: collapse; font-size: 0.93rem; min-width: 30rem; }
+.cap th, .cap td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+.cap th { font-family: var(--font-display); font-size: 0.85rem; background: var(--paper); }
+.cap tr:last-child td { border-bottom: 0; }
+.cap pre { margin: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 0.75rem 0.9rem; overflow-x: auto; font-size: 0.8rem; line-height: 1.5; white-space: pre; }
+.guarde, .naprova { border-radius: 8px; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.guarde { background: var(--accent-soft); border: 1px solid var(--accent); }
+.naprova { background: var(--warn-soft); border: 1px solid var(--warn); }
+.rotulo { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.naprova .rotulo { color: var(--warn); }
+.obs { font-size: 0.93rem; color: var(--muted); }
+.treinar { margin-top: 0.6rem; padding-top: 1rem; border-top: 1px dashed var(--rule); display: flex; flex-direction: column; gap: 0.7rem; align-items: flex-start; }
+.guia-nav { justify-content: space-between; }
+.guia-nav .btn { max-width: 100%; text-align: left; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn:disabled:hover { border-color: var(--rule); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 
 <div class="wrap">
   <header class="cabecalho">
-    <span class="eyebrow">Sistemas Multimídia - Avaliação simulada</span>
-    <h1>Simulado Sistemas Multimídia</h1>
-    <p class="muted">Teoria dos slides (som, imagem, compressão, MPEG, áudio digital, redes multimídia) e prática de GStreamer dos exercícios 1 a 5.</p>
+    <span class="eyebrow">Sistemas Multimídia - Guia de estudo e avaliação simulada</span>
+    <h1>Sistemas Multimídia: guia e simulado</h1>
+    <p class="muted">Primeiro leia o guia, contado como uma história em capítulos, do zero. Depois treine no simulado. Cobre a teoria dos slides (imagem, compressão, MPEG, som, áudio digital, redes multimídia) e a prática de GStreamer dos exercícios 1 a 5.</p>
     <div class="linha">
       <span><b>Disciplina:</b> Sistemas Multimídia</span>
+      <span><b>Guia:</b> <span id="totalCaps">0</span> capítulos</span>
       <span><b>Banco:</b> <span id="totalBanco">0</span> questões</span>
       <span><b>Conteúdos:</b> <span id="totalTemas">0</span></span>
     </div>
   </header>
 
+  <nav class="abas" aria-label="Seções">
+    <a class="aba" id="tabGuia" href="#guia">Guia em capítulos</a>
+    <a class="aba" id="tabSimulado" href="#simulado">Simulado</a>
+  </nav>
+
+  <!-- Guia em capítulos -->
+  <section id="abaGuia" class="wrap">
+    <div class="folha guia-topo">
+      <p>Comece pelo capítulo 1 e avance com o botão no fim de cada capítulo. Os quadros <b>Guarde isto</b> são o mínimo para decorar; os quadros <b>Na prova</b> mostram como o assunto costuma ser cobrado. No fim de cada capítulo há um botão para treinar aquele conteúdo no simulado. Os trechos de código prontos para a parte prática estão no repositório, em <code>RECEITAS-PRATICA.md</code> e <code>modelos/modelo_base.c</code>.</p>
+      <div class="linha-ctl">
+        <div class="campo" style="flex:1 1 18rem"><label for="selCap">Ir para o capítulo</label><select id="selCap"></select></div>
+        <span class="muted mono" id="capPos" style="font-size:0.85rem">Capítulo 1</span>
+      </div>
+      <div class="trilho" aria-hidden="true"><i id="capBar"></i></div>
+      <details><summary>Ver todos os capítulos</summary><ol class="sumario" id="sumario"></ol></details>
+    </div>
+    <div id="capitulos">
+<!--__GUIA__-->
+    </div>
+    <div class="botoes guia-nav">
+      <button type="button" class="btn" id="btnCapAnt">Capítulo anterior</button>
+      <button type="button" class="btn pri" id="btnCapProx">Próximo capítulo</button>
+    </div>
+  </section>
+
+  <div id="abaSimulado" class="wrap" hidden>
   <!-- Tela inicial -->
   <section id="inicio" class="wrap" style="gap:1.25rem">
     <div id="retomar" class="aviso" hidden>
@@ -256,6 +324,7 @@ p.aviso { display: block; }
       <div class="botoes" id="rodape"></div>
     </div>
   </section>
+  </div>
 </div>
 
 <script>
@@ -782,5 +851,100 @@ $("btnEntregar").addEventListener("click", pedirEntrega);
 $("btnConfirmar").addEventListener("click", () => entregar(false));
 $("btnVoltar").addEventListener("click", () => { $("confirma").hidden = true; });
 
+/* ---------- Guia em capítulos ---------- */
+const CHAVE_GUIA = "simulado-sm-guia-v1";
+const CAPS = [...document.querySelectorAll("#capitulos .cap")];
+let capAtual = 0;
+
+function prepararGuia() {
+  $("totalCaps").textContent = CAPS.length;
+  CAPS.forEach((c, i) => {
+    const titulo = c.dataset.titulo || "";
+    c.id = "capitulo-" + (i + 1);
+    const cab = el("header", "cap-cab");
+    cab.appendChild(el("span", "eyebrow")).textContent = "Capítulo " + (i + 1) + " de " + CAPS.length;
+    cab.appendChild(el("h2")).textContent = titulo;
+    c.prepend(cab);
+    c.querySelectorAll("table").forEach(tb => { const d = el("div", "tabela"); tb.before(d); d.appendChild(tb); });
+    const temas = (c.dataset.temas || "").split(/\s+/).filter(k => NOME_TEMA[k]);
+    const n = Q.filter(x => temas.includes(x.t)).length;
+    if (n) {
+      const tr = el("div", "treinar");
+      tr.appendChild(el("p")).innerHTML = "<b>Terminou o capítulo?</b> Treine agora em modo estudo (cada resposta é corrigida na hora). Conteúdos: " + temas.map(k => NOME_TEMA[k]).join(", ") + " (" + n + " questões no banco).";
+      const b = el("button", "btn pri"); b.type = "button"; b.textContent = "Treinar este conteúdo no simulado";
+      b.addEventListener("click", () => treinar(temas));
+      tr.appendChild(b);
+      c.appendChild(tr);
+    }
+    c.hidden = true;
+    $("selCap").add(new Option((i + 1) + ". " + titulo, String(i)));
+    const li = el("li"), a = el("a");
+    a.href = "#cap-" + (i + 1); a.textContent = titulo;
+    li.appendChild(a); $("sumario").appendChild(li);
+  });
+  const salvo = Number(ler(CHAVE_GUIA));
+  if (Number.isInteger(salvo) && salvo >= 0 && salvo < CAPS.length) capAtual = salvo;
+}
+
+function mostrarCap(i) {
+  capAtual = Math.max(0, Math.min(CAPS.length - 1, i));
+  CAPS.forEach((c, j) => { c.hidden = j !== capAtual; });
+  $("selCap").value = String(capAtual);
+  $("capPos").textContent = "Capítulo " + (capAtual + 1) + " de " + CAPS.length;
+  $("capBar").style.width = ((capAtual + 1) / CAPS.length * 100) + "%";
+  $("btnCapAnt").disabled = capAtual === 0;
+  $("btnCapProx").textContent = capAtual === CAPS.length - 1 ? "Fim do guia: ir para o simulado" : "Próximo: " + CAPS[capAtual + 1].dataset.titulo;
+  $("sumario").querySelectorAll("a").forEach((a, j) => { if (j === capAtual) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  gravar(CHAVE_GUIA, capAtual);
+}
+
+function mostrarAba(nome) {
+  const guia = nome === "guia";
+  $("abaGuia").hidden = !guia;
+  $("abaSimulado").hidden = guia;
+  if (guia) { $("tabGuia").setAttribute("aria-current", "page"); $("tabSimulado").removeAttribute("aria-current"); }
+  else { $("tabSimulado").setAttribute("aria-current", "page"); $("tabGuia").removeAttribute("aria-current"); }
+}
+
+function topoDe(id) { const y = $(id).getBoundingClientRect().top + window.scrollY - 12; window.scrollTo({ top: Math.max(0, y) }); }
+
+function rota() {
+  const h = location.hash.slice(1);
+  const m = /^cap-(\d+)$/.exec(h);
+  if (h === "simulado") { mostrarAba("simulado"); return; }
+  mostrarAba("guia");
+  if (m) { mostrarCap(Number(m[1]) - 1); topoDe("abaGuia"); }
+  else mostrarCap(capAtual);
+}
+
+function irCap(i) { location.hash = "#cap-" + (i + 1); }
+
+/* Treinar o conteúdo do capítulo: começa direto em modo estudo, a menos que haja prova em andamento. */
+function treinar(temas) {
+  location.hash = "#simulado";
+  mostrarAba("simulado");
+  const salvo = ler(CHAVE) || S;
+  if (salvo && salvo.ids && !salvo.done) {
+    if (!$("prova").hidden) voltarInicio();
+    TEMAS.forEach(([k]) => { $("tema-" + k).checked = temas.includes(k); });
+    $("modoEstudo").checked = true;
+    $("modoEstudo").dispatchEvent(new Event("change"));
+    $("selQtd").value = "10";
+    $("erroInicio").textContent = "Os conteúdos do capítulo já estão marcados abaixo. Como você tem uma prova em andamento, escolha: \"Continuar\" volta para ela; \"Começar a estudar\" treina o capítulo e substitui a prova em andamento.";
+    $("erroInicio").hidden = false;
+    topoDe("abaSimulado");
+    return;
+  }
+  const ids = sortear(temas, 10, "todas");
+  if (ids.length) iniciar(ids, "estudo", 0, "partes");
+}
+
+$("selCap").addEventListener("change", e => irCap(Number(e.target.value)));
+$("btnCapAnt").addEventListener("click", () => { if (capAtual > 0) irCap(capAtual - 1); });
+$("btnCapProx").addEventListener("click", () => { if (capAtual < CAPS.length - 1) irCap(capAtual + 1); else location.hash = "#simulado"; });
+window.addEventListener("hashchange", rota);
+
 montarInicio();
+prepararGuia();
+rota();
 </script>
