@@ -15,6 +15,8 @@ EXERCICIOS:
 
 ESTUDO PARA A PROVA:
 
+- **Simulado interativo online:** <https://raikyr4.github.io/Atividade-Pipeline-GStream/> (167 questoes: objetivas, calculos e discursivas com resposta-modelo). Fonte em [prova-simulada/](prova-simulada/); publicado pelo workflow [pages.yml](.github/workflows/pages.yml) a cada push em `prova-simulada/`
+- [prova-simulada/PROVA.md](prova-simulada/PROVA.md) e [GABARITO.md](prova-simulada/GABARITO.md): prova simulada em texto, com parte pratica em C
 - [RESUMO-PROVA.md](RESUMO-PROVA.md): resumo de tudo que cai (teoria + pipelines prontas)
 - [teoria/](teoria/README.md): audio digital, streaming, UDP/RTP, latencia/jitter/perda, pipelines GStreamer, cola da API e perguntas de treino
 - `exercicio-N/simples/`: codigos curtos e comentados de cada exercicio, para adaptar na prova pratica. Compile no Windows com `scripts/compilar-simples.ps1`

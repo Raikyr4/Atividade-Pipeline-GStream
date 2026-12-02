@@ -1,0 +1,62 @@
+# Publica o simulado interativo (prova-simulada/simulado.html) no GitHub Pages.
+# Endereco: https://raikyr4.github.io/Atividade-Pipeline-GStream/
+name: Publicar simulado no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "prova-simulada/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # O simulado.html e escrito sem <!doctype>/<head> (formato de artefato).
+      # Aqui ele ganha o esqueleto HTML completo para abrir direto no navegador.
+      - name: Montar o site
+        run: |
+          mkdir -p _site
+          {
+            echo '<!doctype html>'
+            echo '<html lang="pt-BR">'
+            echo '<head>'
+            echo '<meta charset="utf-8">'
+            echo '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+            echo '<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>'
+            echo '</head>'
+            echo '<body>'
+            cat prova-simulada/simulado.html
+            echo '</body>'
+            echo '</html>'
+          } > _site/index.html
+          cp prova-simulada/PROVA.md prova-simulada/GABARITO.md _site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

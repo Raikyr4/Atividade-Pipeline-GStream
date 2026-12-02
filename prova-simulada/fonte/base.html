@@ -1,0 +1,786 @@
+<title>Simulado Sistemas Multimídia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: uma folha de prova em coluna única (~46rem), barra fixa com cronômetro, seções por conteúdo como "Partes" de uma prova impressa. */
+:root {
+  --paper: #eef1f5;
+  --sheet: #ffffff;
+  --ink: #18202e;
+  --muted: #586378;
+  --rule: #d6dce6;
+  --accent: #1f4fd1;
+  --accent-ink: #ffffff;
+  --accent-soft: #e5ecfd;
+  --ok: #17703f;
+  --ok-soft: #e1f2e8;
+  --bad: #b02029;
+  --bad-soft: #fbe6e7;
+  --warn: #8f5400;
+  --warn-soft: #fcefd8;
+  --font-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f131a; --sheet: #171c25; --ink: #e5e9f0; --muted: #98a3b6; --rule: #2a3240;
+    --accent: #86a6ff; --accent-ink: #0f131a; --accent-soft: #1c284a;
+    --ok: #63d394; --ok-soft: #14301f; --bad: #ff7d85; --bad-soft: #3a191c; --warn: #f1b450; --warn-soft: #3a2a0e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f131a; --sheet: #171c25; --ink: #e5e9f0; --muted: #98a3b6; --rule: #2a3240;
+  --accent: #86a6ff; --accent-ink: #0f131a; --accent-soft: #1c284a;
+  --ok: #63d394; --ok-soft: #14301f; --bad: #ff7d85; --bad-soft: #3a191c; --warn: #f1b450; --warn-soft: #3a2a0e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.wrap { max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(1.75rem, 4.5vw, 2.4rem); font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+p { margin: 0; }
+code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+code { background: var(--accent-soft); padding: 0.05em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.muted { color: var(--muted); }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Cabeçalho da folha */
+.cabecalho { padding-top: 2.5rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.cabecalho .linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.5rem 1.25rem; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); padding-block: 0.6rem; font-size: 0.95rem; }
+.cabecalho .linha span b { font-weight: 600; }
+
+/* Folha (cartão principal) */
+.folha { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+.grade-opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: 0.5rem; }
+.chk { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.6rem; border: 1px solid var(--rule); border-radius: 8px; min-width: 0; }
+.chk input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; flex: none; }
+.chk .n { margin-left: auto; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.linha-ctl { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: end; }
+.campo { display: flex; flex-direction: column; gap: 0.25rem; }
+.campo label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+select, input[type="text"] { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 0.45rem 0.6rem; }
+.modo { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.6rem; }
+.modo label { display: flex; gap: 0.6rem; padding: 0.8rem; border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; }
+.modo label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.modo input { accent-color: var(--accent); margin-top: 0.25rem; }
+.modo b { display: block; }
+.modo small { color: var(--muted); font-size: 0.9rem; }
+.botoes { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.btn { border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 8px; padding: 0.55rem 1rem; font-weight: 600; }
+.btn:hover { border-color: var(--accent); }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.pri:hover { filter: brightness(1.08); }
+.btn.peq { padding: 0.3rem 0.7rem; font-size: 0.9rem; }
+.regras { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.aviso { background: var(--warn-soft); color: var(--ink); border: 1px solid var(--warn); border-radius: 8px; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.hist { width: 100%; border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.hist td, .hist th { text-align: left; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--rule); }
+
+/* Barra fixa da prova */
+.barra { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); padding-block: 0.6rem; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 0.5rem; }
+.barra .topo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.relogio { font-family: var(--font-mono); font-weight: 600; font-size: 1.35rem; font-variant-numeric: tabular-nums; padding: 0.1rem 0.6rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+.relogio.pouco { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+.progresso { flex: 1 1 10rem; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.9rem; color: var(--muted); }
+.trilho { height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+.trilho i { display: block; height: 100%; background: var(--accent); width: 0; transition: width 0.25s; }
+.confirma { background: var(--sheet); border: 1px solid var(--accent); border-radius: 8px; padding: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.confirma p { flex: 1 1 14rem; }
+
+/* Mapa de questões */
+.mapa { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.mapa button { width: 2.2rem; height: 2rem; border: 1px solid var(--rule); background: var(--sheet); color: var(--muted); border-radius: 5px; font-family: var(--font-mono); font-size: 0.78rem; padding: 0; }
+.mapa button.resp { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+.mapa button.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.mapa button.bad { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+
+/* Questões */
+.parte { display: flex; flex-direction: column; gap: 0.9rem; }
+.parte > header { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; padding-top: 0.75rem; border-top: 2px solid var(--ink); }
+.parte > header .letra { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.q { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.75rem; scroll-margin-top: 9rem; min-width: 0; }
+.q.ok { border-color: var(--ok); box-shadow: inset 4px 0 0 var(--ok); }
+.q.bad { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+.q .meta { display: flex; flex-wrap: wrap; gap: 0.4rem 0.75rem; align-items: center; font-size: 0.85rem; color: var(--muted); }
+.q .meta .qn { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
+.q .meta .tipo { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; border: 1px solid var(--rule); border-radius: 999px; padding: 0.05rem 0.5rem; }
+.q .meta .estado { margin-left: auto; font-weight: 700; }
+.q.ok .estado { color: var(--ok); }
+.q.bad .estado { color: var(--bad); }
+.enun { min-width: 0; overflow-wrap: anywhere; }
+.ops { display: flex; flex-direction: column; gap: 0.4rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+.op { display: grid; grid-template-columns: auto auto 1fr; gap: 0.5rem; align-items: start; padding: 0.5rem 0.65rem; border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; min-width: 0; }
+.op:hover { border-color: var(--accent); }
+.op input { accent-color: var(--accent); margin-top: 0.3rem; }
+.op .let { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.op .txt { min-width: 0; overflow-wrap: anywhere; }
+.op .txt.mono { font-size: 0.82rem; line-height: 1.5; }
+.op:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.op.certa { border-color: var(--ok); background: var(--ok-soft); }
+.op.errada { border-color: var(--bad); background: var(--bad-soft); }
+.travado .op { cursor: default; }
+.travado .op:hover { border-color: inherit; }
+.numero { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.numero input { width: 11rem; font-family: var(--font-mono); }
+.numero .un { color: var(--muted); font-family: var(--font-mono); font-size: 0.9rem; }
+.fb { border-radius: 8px; padding: 0.7rem 0.85rem; background: var(--paper); border: 1px dashed var(--rule); display: flex; flex-direction: column; gap: 0.35rem; overflow-wrap: anywhere; }
+.fb .res { font-weight: 600; }
+.q.pend { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.q.pend .estado { color: var(--accent); }
+textarea.discursiva { font: inherit; font-size: 1rem; line-height: 1.5; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 0.6rem 0.75rem; width: 100%; min-height: 9rem; resize: vertical; }
+textarea.discursiva:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+textarea.discursiva[readonly] { background: var(--paper); }
+.rubrica { display: flex; flex-direction: column; gap: 0.35rem; }
+.ponto { display: grid; grid-template-columns: auto 1fr; gap: 0.55rem; align-items: start; padding: 0.45rem 0.6rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); cursor: pointer; min-width: 0; }
+.ponto input { accent-color: var(--ok); width: 1.05rem; height: 1.05rem; margin-top: 0.2rem; }
+.ponto:has(input:checked) { border-color: var(--ok); background: var(--ok-soft); }
+.ponto span { min-width: 0; overflow-wrap: anywhere; }
+.modelo summary { cursor: pointer; font-weight: 700; font-family: var(--font-display); padding-block: 0.25rem; }
+.modelo > div { padding-top: 0.35rem; line-height: 1.6; }
+p.aviso { display: block; }
+
+/* Resultado */
+.nota { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
+.nota .valor { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 9vw, 3.6rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.temas { display: flex; flex-direction: column; gap: 0.45rem; }
+.tema { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; gap: 0.2rem 0.75rem; font-size: 0.95rem; align-items: center; }
+.tema .barra-t { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--bad-soft); overflow: hidden; }
+.tema .barra-t i { display: block; height: 100%; background: var(--ok); }
+.tema .pct { text-align: right; font-family: var(--font-mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="cabecalho">
+    <span class="eyebrow">Sistemas Multimídia - Avaliação simulada</span>
+    <h1>Simulado Sistemas Multimídia</h1>
+    <p class="muted">Teoria dos slides (som, imagem, compressão, MPEG, áudio digital, redes multimídia) e prática de GStreamer dos exercícios 1 a 5.</p>
+    <div class="linha">
+      <span><b>Disciplina:</b> Sistemas Multimídia</span>
+      <span><b>Banco:</b> <span id="totalBanco">0</span> questões</span>
+      <span><b>Conteúdos:</b> <span id="totalTemas">0</span></span>
+    </div>
+  </header>
+
+  <!-- Tela inicial -->
+  <section id="inicio" class="wrap" style="gap:1.25rem">
+    <div id="retomar" class="aviso" hidden>
+      <p id="retomarTxt"></p>
+      <div class="botoes">
+        <button type="button" class="btn pri" id="btnContinuar">Continuar</button>
+        <button type="button" class="btn" id="btnDescartar">Descartar e começar outra</button>
+      </div>
+    </div>
+
+    <div class="folha">
+      <h2>Como você quer treinar?</h2>
+      <div class="modo">
+        <label><input type="radio" name="modo" id="modoProva" value="prova" checked><span><b>Modo prova</b><small>Cronômetro, sem correção até entregar. Nota de 0 a 10 no fim.</small></span></label>
+        <label><input type="radio" name="modo" id="modoEstudo" value="estudo"><span><b>Modo estudo</b><small>Sem tempo. Cada resposta é corrigida na hora, com explicação.</small></span></label>
+      </div>
+      <div class="linha-ctl">
+        <div class="campo"><label for="selTipo">Tipo de questão</label>
+          <select id="selTipo"><option value="todas" selected>Todas (objetivas, cálculos e discursivas)</option><option value="objetivas">Só objetivas e cálculos</option><option value="discursivas">Só discursivas</option></select></div>
+        <div class="campo"><label for="selQtd">Questões</label>
+          <select id="selQtd"><option value="10">10</option><option value="20">20</option><option value="40" selected>40</option><option value="60">60</option><option value="0">Todas</option></select></div>
+        <div class="campo"><label for="selTempo">Tempo (modo prova)</label>
+          <select id="selTempo"><option value="auto" selected>Automático</option><option value="30">30 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option><option value="0">Sem limite</option></select></div>
+        <div class="campo"><label for="selOrdem">Ordem</label>
+          <select id="selOrdem"><option value="partes" selected>Por conteúdo (Partes A, B...)</option><option value="mistura">Tudo misturado</option></select></div>
+      </div>
+      <div class="linha-ctl" style="justify-content:space-between;align-items:center">
+        <h3>Conteúdos</h3>
+        <div class="botoes"><button type="button" class="btn peq" id="btnTodos">Marcar todos</button><button type="button" class="btn peq" id="btnNenhum">Limpar</button></div>
+      </div>
+      <div class="grade-opcoes" id="listaTemas"></div>
+      <p id="erroInicio" class="muted" hidden></p>
+      <div class="botoes"><button type="button" class="btn pri" id="btnIniciar">Iniciar prova</button><button type="button" class="btn" id="btnDiscRapida">Treinar 8 discursivas (exercícios 3 a 5 e teoria)</button></div>
+    </div>
+
+    <div class="folha">
+      <h3>Instruções</h3>
+      <ul class="regras">
+        <li>Questões objetivas (a, b, c, d), verdadeiro ou falso, cálculos numéricos e <b>discursivas</b> ("explique como funciona...").</li>
+        <li>Discursivas: escreva a resposta completa antes de ver a resposta-modelo. Depois, marque no checklist os pontos que você explicou corretamente; a questão vale a fração dos pontos marcados. Seja rigoroso: o professor vai cobrar esses pontos.</li>
+        <li>Nos cálculos, digite só o número. Vírgula ou ponto como decimal: <code>1411,2</code> ou <code>1411.2</code>. Há uma pequena tolerância de arredondamento.</li>
+        <li>Calculadora permitida, como na prova real. Sem consulta além do repositório.</li>
+        <li>O progresso fica salvo neste navegador. Se fechar a página, dá para continuar depois (o tempo continua correndo).</li>
+        <li>Depois de entregar, cada questão mostra a resposta certa e a explicação. Use "Refazer as erradas" para fixar.</li>
+      </ul>
+    </div>
+
+    <div class="folha" id="blocoHist" hidden>
+      <h3>Suas últimas tentativas</h3>
+      <div style="overflow-x:auto"><table class="hist"><thead><tr><th>Data</th><th>Modo</th><th>Questões</th><th>Nota</th></tr></thead><tbody id="corpoHist"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- Prova -->
+  <section id="prova" hidden>
+    <div class="barra">
+      <div class="topo">
+        <span class="relogio" id="relogio" aria-live="off">--:--</span>
+        <div class="progresso"><span id="progTxt">0 de 0 respondidas</span><div class="trilho"><i id="progBar"></i></div></div>
+        <button type="button" class="btn pri" id="btnEntregar">Entregar prova</button>
+      </div>
+      <div class="confirma" id="confirma" hidden>
+        <p id="confirmaTxt"></p>
+        <div class="botoes"><button type="button" class="btn pri" id="btnConfirmar">Entregar agora</button><button type="button" class="btn" id="btnVoltar">Voltar à prova</button></div>
+      </div>
+    </div>
+
+    <div class="wrap" style="padding-top:1.25rem">
+      <div class="folha" id="resultado" hidden></div>
+      <div class="folha">
+        <div class="linha-ctl" style="justify-content:space-between;align-items:center"><h3>Mapa da prova</h3><span class="muted" style="font-size:0.9rem" id="mapaLegenda">Toque num número para ir à questão</span></div>
+        <div class="mapa" id="mapa"></div>
+      </div>
+      <div id="questoes" class="wrap"></div>
+      <div class="botoes" id="rodape"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------- Banco de questões ---------- */
+const TEMAS = [
+  ["multimidia", "Conceitos de multimídia"],
+  ["imagem", "Imagem digital"],
+  ["compressao", "Compressão de imagens"],
+  ["mpeg2", "Vídeo: MPEG-1/2 e TV digital"],
+  ["mpeg4", "MPEG-4, H.264 e codecs"],
+  ["som", "Som e acústica"],
+  ["audio", "Áudio digital e PCM"],
+  ["redes", "Aplicações de rede multimídia"],
+  ["udprtp", "UDP, RTP e RTCP"],
+  ["qos", "Latência, jitter, buffer e perda"],
+  ["gstcli", "GStreamer: pipelines"],
+  ["gstc", "GStreamer: API em C"],
+  ["exercicios", "Exercícios: resultados medidos"],
+  ["ex3", "Exercício 3: áudio RTP/UDP"],
+  ["ex4", "Exercício 4: entre dispositivos"],
+  ["ex5", "Exercício 5: vídeo, diagnóstico e GTK"]
+];
+const NOME_TEMA = Object.fromEntries(TEMAS);
+const Q = [];
+function mc(t, q, o, c, e) { Q.push({ t, k: "mc", q, o, c, e }); }
+function vf(t, q, v, e) { Q.push({ t, k: "vf", q, o: ["Verdadeiro", "Falso"], c: v ? 0 : 1, e }); }
+function num(t, q, n, tol, u, e) { Q.push({ t, k: "num", q, n, tol, u, e }); }
+function disc(t, q, p, m) { Q.push({ t, k: "disc", q, p, m }); }
+
+/*__QUESTOES__*/
+
+Q.forEach((x, i) => { x.id = i + 1; });
+const POR_ID = Object.fromEntries(Q.map(x => [x.id, x]));
+
+/* ---------- Armazenamento (sempre protegido) ---------- */
+const CHAVE = "simulado-sm-v1", CHAVE_HIST = "simulado-sm-hist-v1";
+function ler(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function apagar(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+/* ---------- Utilidades ---------- */
+const $ = id => document.getElementById(id);
+function embaralhar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmt(n) { return n.toLocaleString("pt-BR", { maximumFractionDigits: 3 }); }
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+const LETRAS = "abcdefgh";
+const ROTULO_TIPO = { mc: "Objetiva", vf: "V ou F", num: "Cálculo", disc: "Discursiva" };
+
+/* Lê número em formato brasileiro ou internacional. Devolve todas as leituras possíveis. */
+function lerNumero(txt) {
+  if (txt == null) return [];
+  let s = String(txt).trim().replace(/\s+/g, "").replace(/^[^\d+\-.,]+|[^\d.,eE+\-]+$/g, "");
+  if (!s) return [];
+  const leituras = [];
+  if (s.includes(",") && s.includes(".")) leituras.push(s.replace(/\./g, "").replace(",", "."));
+  else if (s.includes(",")) leituras.push(s.replace(/,/g, "."));
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) { leituras.push(s.replace(/\./g, "")); leituras.push(s); }
+  else leituras.push(s);
+  return leituras.map(Number).filter(v => Number.isFinite(v));
+}
+function acertou(q, r) {
+  if (r == null || r === "") return false;
+  if (q.k === "num") return lerNumero(r).some(v => Math.abs(v - q.n) <= Math.max(q.tol * Math.abs(q.n), 1e-9));
+  return r === q.c;
+}
+function respondida(q, r) {
+  if (q.k === "num") return lerNumero(r).length > 0;
+  if (q.k === "disc") return typeof r === "string" && r.trim().length > 0;
+  return r != null;
+}
+/* Pontuação de 0 a 1. Discursiva: fração dos pontos marcados na autoavaliação. */
+function pontos(id) {
+  const q = POR_ID[id], r = S.ans[id];
+  if (q.k !== "disc") return acertou(q, r) ? 1 : 0;
+  if (!respondida(q, r)) return 0;
+  const m = (S.pts && S.pts[id]) || [];
+  return m.filter(Boolean).length / q.p.length;
+}
+function certa(id) { return pontos(id) >= (POR_ID[id].k === "disc" ? 0.6 : 1); }
+function avaliada(id) { const q = POR_ID[id]; return q.k !== "disc" || !respondida(q, S.ans[id]) || !!(S.aval && S.aval[id]); }
+
+/* ---------- Estado ---------- */
+let S = null;      /* prova atual */
+let relogioId = null;
+
+function salvar() { if (S) gravar(CHAVE, S); }
+
+/* ---------- Tela inicial ---------- */
+function montarInicio() {
+  $("totalBanco").textContent = Q.length;
+  $("totalTemas").textContent = TEMAS.length;
+  const lista = $("listaTemas");
+  lista.innerHTML = "";
+  for (const [k, nome] of TEMAS) {
+    const n = Q.filter(x => x.t === k).length;
+    const lab = el("label", "chk");
+    lab.innerHTML = `<input type="checkbox" id="tema-${k}" value="${k}" checked><span>${nome}</span><span class="n">${n}</span>`;
+    lista.appendChild(lab);
+  }
+  const salvo = ler(CHAVE);
+  if (salvo && salvo.ids && salvo.ids.every(id => POR_ID[id])) {
+    const feitas = salvo.ids.filter(id => respondida(POR_ID[id], salvo.ans[id])).length;
+    $("retomarTxt").textContent = salvo.done
+      ? `Você tem uma prova entregue (${salvo.ids.length} questões). Dá para rever a correção.`
+      : `Prova em andamento: ${feitas} de ${salvo.ids.length} respondidas (modo ${salvo.modo}).`;
+    $("btnContinuar").textContent = salvo.done ? "Ver correção" : "Continuar";
+    $("retomar").hidden = false;
+  } else $("retomar").hidden = true;
+  montarHistorico();
+}
+function montarHistorico() {
+  const h = ler(CHAVE_HIST) || [];
+  $("blocoHist").hidden = h.length === 0;
+  $("corpoHist").innerHTML = h.slice(-8).reverse().map(r =>
+    `<tr><td>${new Date(r.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</td><td>${r.modo}</td><td>${r.n}</td><td><b>${r.nota.toFixed(1).replace(".", ",")}</b></td></tr>`).join("");
+}
+function temasMarcados() { return TEMAS.map(t => t[0]).filter(k => $("tema-" + k).checked); }
+
+/* Sorteia N questões distribuídas entre os conteúdos (rodízio). */
+function filtraTipo(x, tipo) { return tipo === "discursivas" ? x.k === "disc" : tipo === "objetivas" ? x.k !== "disc" : true; }
+function sortear(temas, n, tipo) {
+  const pools = temas.map(k => embaralhar(Q.filter(x => x.t === k && filtraTipo(x, tipo)).map(x => x.id))).filter(p => p.length);
+  const total = pools.reduce((s, p) => s + p.length, 0);
+  if (!n || n >= total) return pools.flat();
+  const out = [];
+  while (out.length < n) for (const p of embaralhar(pools)) { if (p.length && out.length < n) out.push(p.shift()); }
+  return out;
+}
+function ordenar(ids, ordem) {
+  if (ordem === "mistura") return embaralhar(ids);
+  const pos = Object.fromEntries(TEMAS.map((t, i) => [t[0], i]));
+  return ids.slice().sort((a, b) => pos[POR_ID[a].t] - pos[POR_ID[b].t]);
+}
+
+function iniciar(ids, modo, minutos, ordem) {
+  const ord = {};
+  for (const id of ids) { const q = POR_ID[id]; if (q.k === "mc") ord[id] = embaralhar(q.o.map((_, i) => i)); }
+  S = { modo, ids: ordenar(ids, ordem), ordem, ord, ans: {}, chk: {}, pts: {}, aval: {}, inicio: Date.now(), dur: modo === "prova" ? minutos * 60 : 0, done: false, soErradas: false };
+  salvar();
+  abrirProva();
+}
+
+/* ---------- Prova ---------- */
+function abrirProva() {
+  $("inicio").hidden = true;
+  $("prova").hidden = false;
+  $("confirma").hidden = true;
+  montarQuestoes();
+  atualizarTudo();
+  if (relogioId) clearInterval(relogioId);
+  relogioId = setInterval(tique, 1000);
+  tique();
+  window.scrollTo({ top: 0 });
+}
+
+function montarQuestoes() {
+  const box = $("questoes");
+  box.innerHTML = "";
+  const mapa = $("mapa");
+  mapa.innerHTML = "";
+  let parteAtual = null, parteEl = null, letra = 0;
+  S.ids.forEach((id, i) => {
+    const q = POR_ID[id];
+    if (S.ordem !== "mistura" && q.t !== parteAtual) {
+      parteAtual = q.t;
+      const qtd = S.ids.filter(x => POR_ID[x].t === q.t).length;
+      parteEl = el("section", "parte");
+      parteEl.appendChild(el("header", null, `<span class="letra">Parte ${String.fromCharCode(65 + letra++)}</span><h2>${NOME_TEMA[q.t]}</h2><span class="muted">${qtd} ${qtd === 1 ? "questão" : "questões"}</span>`));
+      box.appendChild(parteEl);
+    } else if (S.ordem === "mistura" && !parteEl) { parteEl = el("section", "parte"); box.appendChild(parteEl); }
+    parteEl.appendChild(montarQuestao(q, i + 1));
+    const b = el("button");
+    b.type = "button"; b.textContent = i + 1; b.id = "m-" + id;
+    b.setAttribute("aria-label", "Ir para a questão " + (i + 1));
+    b.addEventListener("click", () => $("q-" + id).scrollIntoView({ behavior: "smooth", block: "start" }));
+    mapa.appendChild(b);
+  });
+}
+
+function montarQuestao(q, numero) {
+  const art = el("article", "q");
+  art.id = "q-" + q.id;
+  art.appendChild(el("div", "meta", `<span class="qn">Questão ${numero}</span><span class="tipo">${ROTULO_TIPO[q.k]}</span><span>${NOME_TEMA[q.t]}</span><span class="estado"></span>`));
+  art.appendChild(el("div", "enun", q.q));
+  if (q.k === "num") {
+    const linha = el("div", "numero");
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.id = "n-" + q.id; inp.inputMode = "decimal"; inp.autocomplete = "off";
+    inp.placeholder = "Sua resposta";
+    inp.setAttribute("aria-label", "Resposta da questão " + numero);
+    if (S.ans[q.id] != null) inp.value = S.ans[q.id];
+    inp.addEventListener("input", () => { S.ans[q.id] = inp.value; salvar(); atualizarProgresso(); marcarMapa(q.id); });
+    inp.addEventListener("keydown", e => { if (e.key === "Enter" && S.modo === "estudo") conferir(q.id); });
+    linha.appendChild(inp);
+    if (q.u) linha.appendChild(el("span", "un", q.u));
+    if (S.modo === "estudo") {
+      const b = el("button", "btn peq"); b.type = "button"; b.textContent = "Conferir"; b.id = "c-" + q.id;
+      b.addEventListener("click", () => conferir(q.id));
+      linha.appendChild(b);
+    }
+    art.appendChild(linha);
+  } else if (q.k === "disc") {
+    const ta = document.createElement("textarea");
+    ta.id = "d-" + q.id; ta.rows = 7; ta.className = "discursiva";
+    ta.placeholder = "Escreva sua resposta como na prova: defina, explique o funcionamento e dê um exemplo.";
+    ta.setAttribute("aria-label", "Resposta da questão " + numero);
+    if (S.ans[q.id] != null) ta.value = S.ans[q.id];
+    ta.addEventListener("input", () => { S.ans[q.id] = ta.value; salvar(); atualizarProgresso(); marcarMapa(q.id); });
+    art.appendChild(ta);
+    const linha = el("div", "numero");
+    linha.appendChild(el("span", "un", ""));
+    linha.lastChild.id = "cont-" + q.id;
+    const atualizarCont = () => { const n = (ta.value.trim().match(/\S+/g) || []).length; $("cont-" + q.id).textContent = n + (n === 1 ? " palavra" : " palavras"); };
+    ta.addEventListener("input", atualizarCont);
+    if (S.modo === "estudo") {
+      const b = el("button", "btn peq"); b.type = "button"; b.textContent = "Ver resposta-modelo e corrigir"; b.id = "c-" + q.id;
+      b.addEventListener("click", () => conferir(q.id));
+      linha.prepend(b);
+    }
+    art.appendChild(linha);
+    setTimeout(atualizarCont, 0);
+  } else {
+    const fs = el("fieldset", "ops");
+    fs.setAttribute("aria-label", "Alternativas da questão " + numero);
+    const ordem = q.k === "mc" ? S.ord[q.id] : q.o.map((_, i) => i);
+    ordem.forEach((orig, pos) => {
+      const lab = el("label", "op");
+      lab.dataset.orig = orig;
+      const inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "r-" + q.id; inp.id = `r-${q.id}-${orig}`; inp.value = orig;
+      if (S.ans[q.id] === orig) inp.checked = true;
+      inp.addEventListener("change", () => {
+        if (travada(q.id)) return;
+        S.ans[q.id] = orig; salvar(); atualizarProgresso(); marcarMapa(q.id);
+        if (S.modo === "estudo") conferir(q.id);
+      });
+      const txt = el("span", "txt");
+      txt.textContent = q.o[orig];
+      if (/ ! |gst_|g_object|;\s*$|^[a-z0-9_]+\(/.test(q.o[orig])) txt.classList.add("mono");
+      lab.append(inp, el("span", "let", (q.k === "mc" ? LETRAS[pos] : (orig === 0 ? "V" : "F")) + ")"), txt);
+      fs.appendChild(lab);
+    });
+    art.appendChild(fs);
+  }
+  const fb = el("div", "fb"); fb.hidden = true; fb.id = "fb-" + q.id;
+  art.appendChild(fb);
+  return art;
+}
+
+function travada(id) { return S.done || (S.modo === "estudo" && S.chk[id]); }
+
+function conferir(id) {
+  const q = POR_ID[id];
+  if (q.k !== "disc" && !respondida(q, S.ans[id])) { const i = $("n-" + id); if (i) i.focus(); return; }
+  S.chk[id] = true; salvar();
+  mostrarCorrecao(id);
+  atualizarProgresso();
+}
+
+function textoResposta(q) {
+  if (q.k === "num") return `${fmt(q.n)}${q.u ? " " + q.u : ""}`;
+  if (q.k === "vf") return q.c === 0 ? "Verdadeiro" : "Falso";
+  const pos = S.ord[q.id].indexOf(q.c);
+  return `(${LETRAS[pos]}) ${q.o[q.c].replace(/</g, "&lt;")}`;
+}
+
+function mostrarCorrecaoDisc(id) {
+  const q = POR_ID[id], r = S.ans[id], art = $("q-" + id);
+  const resp = respondida(q, r);
+  const ta = $("d-" + id); ta.readOnly = true;
+  const b = $("c-" + id); if (b) b.hidden = true;
+  art.classList.add("travado");
+  if (!S.pts[id]) S.pts[id] = q.p.map(() => false);
+  const fb = $("fb-" + id);
+  const itens = q.p.map((p, i) =>
+    `<label class="ponto"><input type="checkbox" id="p-${id}-${i}" ${S.pts[id][i] ? "checked" : ""} ${resp ? "" : "disabled"}><span>${p.replace(/</g, "&lt;")}</span></label>`).join("");
+  fb.innerHTML = `
+    <span class="res">${resp ? "Autocorreção: marque cada ponto que a sua resposta explicou corretamente." : "Questão em branco: vale 0. Leia a resposta-modelo para estudar."}</span>
+    <div class="rubrica">${itens}</div>
+    <details class="modelo" open><summary>Resposta-modelo</summary><div>${q.m}</div></details>`;
+  fb.hidden = false;
+  q.p.forEach((_, i) => {
+    const c = $(`p-${id}-${i}`);
+    c.addEventListener("change", () => {
+      S.pts[id][i] = c.checked; S.aval[id] = true; salvar();
+      estadoDisc(id); marcarMapa(id); atualizarProgresso();
+      if (S.done) { recalcularNota(); mostrarResultado(); }
+    });
+  });
+  estadoDisc(id);
+  marcarMapa(id);
+}
+function estadoDisc(id) {
+  const q = POR_ID[id], art = $("q-" + id);
+  const marcados = (S.pts[id] || []).filter(Boolean).length;
+  art.classList.remove("ok", "bad", "pend");
+  if (!respondida(q, S.ans[id])) { art.classList.add("bad"); art.querySelector(".estado").textContent = "Em branco"; return; }
+  if (!avaliada(id)) { art.classList.add("pend"); art.querySelector(".estado").textContent = "Falta autoavaliar"; return; }
+  art.classList.add(certa(id) ? "ok" : "bad");
+  art.querySelector(".estado").textContent = `${marcados} de ${q.p.length} pontos`;
+}
+function recalcularNota() {
+  S.nota = 10 * S.ids.reduce((s, id) => s + pontos(id), 0) / S.ids.length;
+  salvar();
+  const h = ler(CHAVE_HIST) || [];
+  const reg = h.find(x => x.data === S.fim);
+  if (reg) { reg.nota = S.nota; gravar(CHAVE_HIST, h); }
+}
+
+function mostrarCorrecao(id) {
+  if (POR_ID[id].k === "disc") return mostrarCorrecaoDisc(id);
+  const q = POR_ID[id], r = S.ans[id], art = $("q-" + id);
+  const ok = acertou(q, r), resp = respondida(q, r);
+  art.classList.remove("ok", "bad");
+  art.classList.add(ok ? "ok" : "bad");
+  art.classList.add("travado");
+  art.querySelector(".estado").textContent = ok ? "Certa" : (resp ? "Errada" : "Em branco");
+  if (q.k === "num") {
+    const i = $("n-" + id); i.readOnly = true;
+    const b = $("c-" + id); if (b) b.disabled = true;
+  } else {
+    art.querySelectorAll(".op").forEach(lab => {
+      const o = Number(lab.dataset.orig);
+      lab.querySelector("input").disabled = true;
+      if (o === q.c) lab.classList.add("certa");
+      else if (o === r) lab.classList.add("errada");
+    });
+  }
+  const fb = $("fb-" + id);
+  let topo = ok ? `<span class="res" style="color:var(--ok)">Correto.</span>` : `<span class="res" style="color:var(--bad)">Resposta certa: ${textoResposta(q)}</span>`;
+  if (q.k === "num" && resp && !ok) topo += `<span class="muted">Você respondeu: ${String(r).replace(/</g, "&lt;")}</span>`;
+  fb.innerHTML = topo + `<div>${q.e}</div>`;
+  fb.hidden = false;
+  marcarMapa(id);
+}
+
+function marcarMapa(id) {
+  const b = $("m-" + id); if (!b) return;
+  const q = POR_ID[id];
+  b.className = "";
+  if ((S.done || S.chk[id]) && !avaliada(id)) b.classList.add("resp");
+  else if (S.done || S.chk[id]) b.classList.add(certa(id) ? "ok" : "bad");
+  else if (respondida(q, S.ans[id])) b.classList.add("resp");
+}
+
+function atualizarProgresso() {
+  const total = S.ids.length;
+  const feitas = S.ids.filter(id => respondida(POR_ID[id], S.ans[id])).length;
+  let txt = `${feitas} de ${total} respondidas`;
+  if (S.modo === "estudo") {
+    const conf = S.ids.filter(id => S.chk[id] && avaliada(id));
+    const ac = conf.reduce((s, id) => s + pontos(id), 0);
+    txt += ` - ${fmt(Math.round(ac * 10) / 10)} de ${conf.length} pontos`;
+  }
+  $("progTxt").textContent = txt;
+  $("progBar").style.width = (100 * feitas / total) + "%";
+}
+
+function atualizarTudo() {
+  $("btnEntregar").hidden = S.done;
+  $("btnEntregar").textContent = S.modo === "estudo" ? "Encerrar e ver nota" : "Entregar prova";
+  S.ids.forEach(id => { if (S.done || S.chk[id]) mostrarCorrecao(id); else marcarMapa(id); });
+  atualizarProgresso();
+  if (S.done) mostrarResultado(); else $("resultado").hidden = true;
+  aplicarFiltro();
+  montarRodape();
+}
+
+function tique() {
+  const r = $("relogio");
+  if (!S) return;
+  const passou = Math.floor((Date.now() - S.inicio) / 1000);
+  if (S.done || S.modo === "estudo" || !S.dur) {
+    const t = S.done && S.fim ? Math.floor((S.fim - S.inicio) / 1000) : passou;
+    r.textContent = mmss(t); r.classList.remove("pouco");
+    r.title = "Tempo decorrido";
+    if (S.done && relogioId) { clearInterval(relogioId); relogioId = null; }
+    return;
+  }
+  const falta = S.dur - passou;
+  r.title = "Tempo restante";
+  r.textContent = mmss(Math.max(0, falta));
+  r.classList.toggle("pouco", falta <= 300);
+  if (falta <= 0) entregar(true);
+}
+function mmss(s) { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(x).padStart(2, "0"); }
+
+function pedirEntrega() {
+  const faltam = S.ids.filter(id => !respondida(POR_ID[id], S.ans[id])).length;
+  $("confirmaTxt").textContent = faltam
+    ? `Ainda há ${faltam} ${faltam === 1 ? "questão" : "questões"} sem resposta. Questões em branco contam como erradas. Entregar mesmo assim?`
+    : "Todas as questões foram respondidas. Entregar agora?";
+  $("confirma").hidden = false;
+  $("btnConfirmar").focus();
+}
+
+function entregar(porTempo) {
+  if (!S || S.done) return;
+  S.done = true; S.fim = Date.now(); S.porTempo = !!porTempo;
+  S.nota = 10 * S.ids.reduce((s, id) => s + pontos(id), 0) / S.ids.length;
+  salvar();
+  const h = ler(CHAVE_HIST) || [];
+  h.push({ data: S.fim, modo: S.modo, n: S.ids.length, nota: S.nota });
+  gravar(CHAVE_HIST, h.slice(-30));
+  $("confirma").hidden = true;
+  atualizarTudo();
+  tique();
+  $("resultado").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function mostrarResultado() {
+  const box = $("resultado");
+  const total = S.ids.length;
+  const objs = S.ids.filter(id => POR_ID[id].k !== "disc");
+  const discs = S.ids.filter(id => POR_ID[id].k === "disc");
+  const ac = S.ids.filter(id => certa(id)).length;
+  const acObj = objs.filter(id => certa(id)).length;
+  const brancoObj = objs.filter(id => !respondida(POR_ID[id], S.ans[id])).length;
+  const somaDisc = discs.reduce((s, id) => s + pontos(id), 0);
+  const faltaAval = discs.filter(id => !avaliada(id)).length;
+  const nota = 10 * S.ids.reduce((s, id) => s + pontos(id), 0) / total;
+  const soma = ids => ids.reduce((s, id) => s + pontos(id), 0);
+  const linhas = TEMAS.map(([k, nome]) => {
+    const ids = S.ids.filter(id => POR_ID[id].t === k);
+    if (!ids.length) return "";
+    const a = soma(ids);
+    const p = Math.round(100 * a / ids.length);
+    return `<div class="tema"><span>${nome}</span><span class="pct">${p}%</span><div class="barra-t" role="img" aria-label="${p}% de aproveitamento"><i style="width:${p}%"></i></div></div>`;
+  }).join("");
+  const fraco = TEMAS.map(([k, nome]) => {
+    const ids = S.ids.filter(id => POR_ID[id].t === k);
+    return ids.length ? { nome, p: soma(ids) / ids.length } : null;
+  }).filter(Boolean).filter(x => x.p < 0.6).map(x => x.nome);
+  const partes = [];
+  if (objs.length) partes.push(`objetivas e cálculos: ${acObj} de ${objs.length} certas${brancoObj ? ` (${brancoObj} em branco)` : ""}`);
+  if (discs.length) partes.push(`discursivas: ${Math.round(100 * somaDisc / discs.length)}% dos pontos`);
+  box.innerHTML = `
+    <span class="eyebrow">${S.porTempo ? "Tempo esgotado - prova entregue automaticamente" : "Prova entregue"}</span>
+    <div class="nota"><span class="valor">${nota.toFixed(1).replace(".", ",")}</span><span class="muted">de 10 - ${partes.join("; ")} - tempo ${mmss(Math.floor((S.fim - S.inicio) / 1000))}</span></div>
+    ${faltaAval ? `<p class="aviso">Faltam ${faltaAval} ${faltaAval === 1 ? "discursiva" : "discursivas"} para autoavaliar. Em cada uma, compare com a resposta-modelo e marque os pontos que você cobriu; a nota é atualizada na hora.</p>` : ""}
+    <h3>Aproveitamento por conteúdo</h3>
+    <div class="temas">${linhas}</div>
+    ${fraco.length ? `<p><b>Revise primeiro:</b> ${fraco.join(", ")}.</p>` : `<p><b>Bom resultado:</b> acima de 60% em todos os conteúdos desta prova.</p>`}
+    <div class="botoes">
+      <button type="button" class="btn" id="btnFiltro">${S.soErradas ? "Mostrar todas as questões" : "Mostrar só as erradas"}</button>
+      <button type="button" class="btn pri" id="btnRefazer" ${ac === total ? "disabled" : ""}>Refazer as erradas</button>
+      <button type="button" class="btn" id="btnNova">Nova prova</button>
+    </div>`;
+  box.hidden = false;
+  $("btnFiltro").addEventListener("click", () => { S.soErradas = !S.soErradas; salvar(); mostrarResultado(); aplicarFiltro(); });
+  $("btnRefazer").addEventListener("click", refazerErradas);
+  $("btnNova").addEventListener("click", voltarInicio);
+}
+
+function aplicarFiltro() {
+  S.ids.forEach(id => {
+    const esconder = S.done && S.soErradas && certa(id) && avaliada(id);
+    $("q-" + id).hidden = esconder;
+    const m = $("m-" + id); if (m) m.hidden = esconder;
+  });
+  document.querySelectorAll(".parte").forEach(p => { p.hidden = !p.querySelector(".q:not([hidden])"); });
+}
+
+function montarRodape() {
+  const r = $("rodape");
+  r.innerHTML = "";
+  if (!S.done) {
+    const b = el("button", "btn pri"); b.type = "button";
+    b.textContent = S.modo === "estudo" ? "Encerrar e ver nota" : "Entregar prova";
+    b.addEventListener("click", () => { window.scrollTo({ top: 0, behavior: "smooth" }); pedirEntrega(); });
+    r.appendChild(b);
+  }
+  const v = el("button", "btn"); v.type = "button"; v.textContent = "Voltar ao início";
+  v.addEventListener("click", voltarInicio);
+  r.appendChild(v);
+}
+
+function refazerErradas() {
+  const erradas = S.ids.filter(id => !certa(id));
+  if (!erradas.length) return;
+  iniciar(erradas, S.modo, minutosPara(erradas), S.ordem);
+}
+
+/* Tempo sugerido: 1,5 min por objetiva, 8 min por discursiva. */
+function minutosPara(ids) { return Math.max(10, Math.ceil(ids.reduce((s, id) => s + (POR_ID[id].k === "disc" ? 8 : 1.5), 0))); }
+
+function voltarInicio() {
+  if (relogioId) { clearInterval(relogioId); relogioId = null; }
+  $("prova").hidden = true;
+  $("inicio").hidden = false;
+  montarInicio();
+  window.scrollTo({ top: 0 });
+}
+
+/* ---------- Eventos da tela inicial ---------- */
+$("btnTodos").addEventListener("click", () => TEMAS.forEach(([k]) => { $("tema-" + k).checked = true; }));
+$("btnNenhum").addEventListener("click", () => TEMAS.forEach(([k]) => { $("tema-" + k).checked = false; }));
+document.querySelectorAll('input[name="modo"]').forEach(r => r.addEventListener("change", () => {
+  const estudo = $("modoEstudo").checked;
+  $("selTempo").disabled = estudo;
+  $("btnIniciar").textContent = estudo ? "Começar a estudar" : "Iniciar prova";
+}));
+$("btnIniciar").addEventListener("click", () => {
+  const temas = temasMarcados();
+  if (!temas.length) { $("erroInicio").textContent = "Marque pelo menos um conteúdo para montar a prova."; $("erroInicio").hidden = false; return; }
+  $("erroInicio").hidden = true;
+  const modo = $("modoEstudo").checked ? "estudo" : "prova";
+  const n = Number($("selQtd").value);
+  const ids = sortear(temas, n, $("selTipo").value);
+  if (!ids.length) { $("erroInicio").textContent = "Não há questões desse tipo nos conteúdos marcados. Marque outros conteúdos ou mude o tipo."; $("erroInicio").hidden = false; return; }
+  const t = $("selTempo").value;
+  iniciar(ids, modo, t === "auto" ? minutosPara(ids) : Number(t), $("selOrdem").value);
+});
+$("btnDiscRapida").addEventListener("click", () => {
+  const modo = $("modoEstudo").checked ? "estudo" : "prova";
+  const pratica = embaralhar(Q.filter(x => x.k === "disc" && ["ex3", "ex4", "ex5"].includes(x.t)).map(x => x.id)).slice(0, 4);
+  const teoria = embaralhar(Q.filter(x => x.k === "disc" && !["ex3", "ex4", "ex5"].includes(x.t)).map(x => x.id)).slice(0, 4);
+  const ids = teoria.concat(pratica);
+  iniciar(ids, modo, minutosPara(ids), "partes");
+});
+$("btnContinuar").addEventListener("click", () => { S = ler(CHAVE); if (S) abrirProva(); });
+$("btnDescartar").addEventListener("click", () => { apagar(CHAVE); S = null; montarInicio(); });
+$("btnEntregar").addEventListener("click", pedirEntrega);
+$("btnConfirmar").addEventListener("click", () => entregar(false));
+$("btnVoltar").addEventListener("click", () => { $("confirma").hidden = true; });
+
+montarInicio();
+</script>
